@@ -66,3 +66,60 @@ html[data-theme=light] .hero .bar i{background:var(--gold)}
 .metric:nth-child(3){border-top:3px solid var(--plum)}
 .example{border-left:3px solid var(--gold)}
 textarea.code{background:#202f30;color:#f7efe4}
+
+/* Responsive learning and touch-friendly navigation */
+.nav-backdrop {position:fixed;inset:0;background:#15262580;border:0;border-radius:0;z-index:9;display:none}
+.nav-backdrop[hidden]{display:none!important}
+.editor-jump{display:none}
+.panel,.stack,.grid>*{min-width:0}
+textarea,select,input{max-width:100%}
+a,small,p,h1,h2,h3,.pill{overflow-wrap:anywhere}
+@media(max-width:760px){
+  header{height:auto;min-height:60px;position:sticky;top:0;z-index:5;background:var(--side);padding:8px 14px}
+  #menu{display:inline-grid;place-items:center;width:44px;height:44px;font-size:21px;padding:0;flex:none}
+  aside{width:min(84vw,300px);height:100dvh;overscroll-behavior:contain;padding:18px}
+  aside.open{box-shadow:0 12px 30px #20353144}
+  .nav-backdrop:not([hidden]){display:block}
+  nav button,.sidebar-bottom button,.sidebar-bottom label{min-height:44px}
+  #app{padding:16px 12px}
+  .heading{gap:12px;margin-bottom:16px}
+  .heading h1{font-size:clamp(23px,6vw,29px)}
+  .heading>div,.heading>.row{width:100%}
+  .heading>.row>button{flex:1}
+  .heading>.primary{width:100%;text-align:center}
+  .panel{padding:15px}
+  .row{flex-wrap:wrap;gap:8px}
+  .row>div,.row>span,.row>small,.row>h2{min-width:0}
+  .row>button,.tabs button,.primary,.form button{min-height:44px}
+  .daylist{grid-template-columns:minmax(0,1fr)}
+  .tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  .tabs button{text-align:left}
+  .grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.three{grid-template-columns:1fr}
+  .grid.two,.grid.split,.grid.classroom{grid-template-columns:minmax(0,1fr)}
+  .metric{padding:12px 15px}
+  .metric strong{font-size:23px}
+  textarea,input:not([type=checkbox]):not([type=range]),select{font-size:16px;min-height:44px}
+  .classroom textarea.code{font-size:16px;min-height:230px;max-width:100%}
+  .editor-jump{display:block;padding:10px 14px;background:var(--accent-bg);border-radius:8px;font-weight:650;margin:0 0 16px}
+  #practice-editor{scroll-margin-top:76px}
+  .exercise-tab{padding:11px}
+  .learning-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .learning-steps span{font-size:12px}
+  .filter{display:grid;grid-template-columns:1fr}
+  .filter>*{min-width:0}
+  .tablewrap{max-width:100%;overflow:visible}
+  .tablewrap table,.tablewrap tbody{display:block;width:100%}
+  .tablewrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tablewrap tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;background:var(--panel2);border:1px solid var(--border);padding:12px;border-radius:9px;margin:0 0 10px}
+  .tablewrap td{display:block;border:0;padding:0;min-width:0}
+  .tablewrap td:nth-child(2){grid-column:1/-1;grid-row:1;font-size:16px}
+  .tablewrap td:nth-child(3){grid-column:2;grid-row:2;text-align:right}
+  .tablewrap td:nth-child(4){grid-column:1/-1}
+  .tablewrap td:nth-child(5){grid-column:1/-1}
+  .tablewrap td select{min-width:0}
+  .calendar{grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row;gap:4px}
+  .calendar .cell{min-height:36px;aspect-ratio:1.2}
+  #toast{bottom:12px;right:12px;left:12px;max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
