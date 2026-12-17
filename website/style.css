@@ -20,3 +20,49 @@ nav button{padding:9px 11px}
 .math-panel .math-example{border-left:3px solid var(--accent);padding:10px 12px;background:var(--panel2);margin:12px 0;border-radius:5px}.math-example p{margin-top:4px}.math-feedback{font-size:14px;color:var(--accent);padding-top:8px}
 @media(max-width:760px){.exercise-tabs{grid-template-columns:1fr}.exercise-tab{min-height:auto}}
 .concept-detail{display:grid;gap:10px;margin-top:14px}.concept-detail p{line-height:1.55}.concept-detail details{margin:0}
+
+/* Topic-focused learning layout */
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.curriculum-total{display:flex;flex-direction:column;text-align:right;white-space:nowrap}
+.curriculum-total strong{font-size:2rem;color:var(--accent)}
+.topic-progress{margin:14px 0;padding:16px}
+.topic-progress small{display:block;margin-top:8px}
+.concept-item{padding:14px 0;border-bottom:1px solid var(--border)}
+.concept-item h3{margin:0 0 6px}
+.concept-item p{margin:5px 0;line-height:1.6}
+.example{background:var(--accent-bg);border-radius:8px;padding:10px 12px;margin-top:10px}
+.example b{font-size:12px;color:var(--accent)}
+.daybtn .row{margin-bottom:8px}.daybtn small{display:block;line-height:1.5;margin:8px 0}
+.daybtn .bar{margin-top:10px}.exercise-heading{margin-bottom:10px}
+@media(max-width:650px){.grid.three{grid-template-columns:1fr}.curriculum-total{text-align:left}}
+
+/* Neutral + Earth — sand, porcelain, deep teal, ochre and muted plum. */
+:root{
+  --bg:#202326;--side:#29272b;--panel:#302e31;--panel2:#3b373b;
+  --border:#4b454a;--text:#f6ebdf;--muted:#c6b8aa;
+  --accent:#8ad1c6;--accent-bg:#254b4c;--ink:#132c2d;
+  --red:#f3ad9a;--sand:#b9a18c;--gold:#e7b765;--plum:#b8a0bd;
+  --shadow:0 8px 24px #0002
+}
+html[data-theme=light]{
+  --bg:#f2e5d6;--side:#fffcf7;--panel:#fffefa;--panel2:#f7efe5;
+  --border:#e2d3c3;--text:#263a39;--muted:#665b55;
+  --accent:#075a60;--accent-bg:#e0efeb;--ink:#fff;
+  --red:#a0392c;--sand:#edd7c0;--gold:#e8b65f;--plum:#77617f;
+  --shadow:0 6px 20px #583c2609
+}
+.hero{background:var(--accent-bg);border-color:var(--accent-bg)}
+html[data-theme=light] .hero{background:#075a60;color:#fffefa;border-color:#075a60}
+html[data-theme=light] .hero p,html[data-theme=light] .hero small{color:#e2f1ec}
+html[data-theme=light] .hero .pill{background:#ffffff1f;color:#fffbef}
+html[data-theme=light] .hero .primary{background:var(--gold);border-color:var(--gold);color:#263a39}
+html[data-theme=light] .hero .bar{background:#ffffff29}
+html[data-theme=light] .hero .bar i{background:var(--gold)}
+.chartband span:nth-child(1){background:var(--accent)}
+.chartband span:nth-child(2){background:var(--plum)}
+.chartband span:nth-child(3){background:var(--gold)}
+.chartband span:nth-child(4){background:var(--sand)}
+.metric:nth-child(2){border-top:3px solid var(--gold)}
+.metric:nth-child(3){border-top:3px solid var(--plum)}
+.example{border-left:3px solid var(--gold)}
+textarea.code{background:#202f30;color:#f7efe4}
