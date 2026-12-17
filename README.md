@@ -14,4 +14,4 @@ The curriculum starts with programming fundamentals. Solve the 500 LeetCode prob
 python -m http.server 8000 --directory website
 ```
 
-Open http://localhost:8000. Browser Python uses Pyodide from a CDN; use local Python for advanced or offline exercises. Progress is saved in your browser; export backups regularly. GitHub activity in the academy is currently manually logged rather than automatically verified. No Neon database is connected yet.
+Open http://localhost:8000. Browser Python uses Pyodide from a CDN; use local Python for advanced or offline exercises. Progress is saved in browser-local IndexedDB, with migration from localStorage and a localStorage fallback. Export backups regularly; browser data can be lost. GitHub activity in the academy is currently manually logged rather than automatically verified. No Neon database is connected yet.
