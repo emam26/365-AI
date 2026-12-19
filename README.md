@@ -46,3 +46,8 @@ node tests/learning-data.cjs
 ```
 
 This test checks content coverage, reference solutions using installed Python, generated views, and compatibility of core progress. For the browser smoke test, install Playwright and its Chromium browser, start the local server on port 8765, then run `node tests/learning-ui.cjs`. Set `CHROMIUM_PATH` only if using an installed compatible Chromium. Browser smoke testing, Pyodide execution, offline behavior and device layout still require validation on a real browser.
+
+### Study days and themes
+- The curriculum topic number is independent of the study-day count. A local calendar date is recorded on a study action (e.g. reviewing a concept, answering a quiz, writing code or saving exercise evidence). Browsing, switching themes, and skipped calendar dates do not add days.
+- GitHub exports use the recorded study-day number and the selected topic within that day, for example `practice/day-001/topic-002/`. Previous topic-based commit logs are retained separately. Older progress does not have reliable activity dates, so study days start recording with this update instead of inventing past dates.
+- Toggle between the neutral-earth light theme and ash-charcoal dark theme using the header button. The preference and study history are saved with the existing browser-local progress.
