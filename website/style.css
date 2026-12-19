@@ -123,3 +123,18 @@ a,small,p,h1,h2,h3,.pill{overflow-wrap:anywhere}
   #toast{bottom:12px;right:12px;left:12px;max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){aside{transition:none}}
+
+
+/* Lesson workspace: one layout, same neutral/earth visual system. */
+.lesson-layout{display:grid;grid-template-columns:minmax(195px,238px) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+.lesson-layout .lesson-outline{height:auto;position:sticky;top:78px;max-height:calc(100vh - 100px);overflow:auto;display:block;gap:0;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);width:auto;transform:none;z-index:auto}
+.lesson-outline h3{margin-bottom:10px}.lesson-outline details{margin:6px 0;padding:8px;background:var(--panel2);border-radius:8px}.lesson-outline summary{font-size:13px;cursor:pointer;font-weight:650}.lesson-outline summary small{display:block}
+.outline-list{display:grid;gap:4px;margin-top:8px}.outline-list button{display:flex;justify-content:space-between;text-align:left;align-items:center;gap:6px;font-size:13px;background:transparent;border:1px solid transparent;padding:8px}.outline-list button.current{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.lesson-main{min-width:0}.lesson-main .grid.classroom{grid-template-columns:minmax(0,1fr)}.lesson-tabs,.concept-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.lesson-tabs button{flex:1;padding:10px;min-height:42px}.lesson-tabs button.selected,.concept-buttons button.selected{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.lesson-main h2{margin-bottom:10px}.lesson-main .concept-item{margin:12px 0}.lesson-main .concept-item p{margin:8px 0}
+.reference-list dt{font-weight:700;margin-top:12px}.reference-list dd{margin:3px 0 10px}.reference-list dd span{display:block}
+.trace-frame{background:var(--panel2);border:1px solid var(--border);padding:14px;border-radius:10px;margin-top:12px;display:grid;gap:12px}.trace-frame strong{font-family:monospace;overflow-wrap:anywhere}.trace-cells{display:flex;flex-wrap:wrap;gap:8px}.trace-cells>div{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px;min-width:74px;max-width:100%;display:grid;gap:4px;text-align:center}.trace-cells b{font-family:monospace;overflow-wrap:anywhere}.quiz-question{border-top:1px solid var(--border);padding:16px 0}.quiz-options{display:grid;gap:8px;margin-top:12px}.quiz-options button{text-align:left;min-height:44px}.quiz-options button.correct{background:var(--accent-bg);border-color:var(--accent)}.quiz-options button.incorrect{background:#fff0e8;border-color:var(--red)}.good-text{color:var(--accent);margin-top:10px}.bad-text{color:var(--red);margin-top:10px}.lesson-main .exercise-tabs{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+#topic-search{flex:1;min-width:130px}#visual-input{width:100%;display:block;margin:12px 0}
+@media(min-width:1400px){.lesson-main .grid.classroom{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+@media(max-width:1050px){.lesson-layout{grid-template-columns:1fr}.lesson-layout .lesson-outline{position:static;max-height:230px;display:block}.lesson-main .grid.classroom{grid-template-columns:1fr}}
+@media(max-width:760px){.lesson-layout .lesson-outline{position:static;width:100%;max-height:190px;transform:none;overflow:auto;box-shadow:none}.lesson-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-main .exercise-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.trace-frame{padding:12px}.trace-cells>div{padding:10px}.concept-buttons button{min-height:44px}}
