@@ -138,3 +138,20 @@ a,small,p,h1,h2,h3,.pill{overflow-wrap:anywhere}
 @media(min-width:1400px){.lesson-main .grid.classroom{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
 @media(max-width:1050px){.lesson-layout{grid-template-columns:1fr}.lesson-layout .lesson-outline{position:static;max-height:230px;display:block}.lesson-main .grid.classroom{grid-template-columns:1fr}}
 @media(max-width:760px){.lesson-layout .lesson-outline{position:static;width:100%;max-height:190px;transform:none;overflow:auto;box-shadow:none}.lesson-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-main .exercise-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.trace-frame{padding:12px}.trace-cells>div{padding:10px}.concept-buttons button{min-height:44px}}
+
+/* Ash charcoal: warm neutral greys, subdued teal, comfortable reading contrast. */
+html[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#202120;--side:#262725;--panel:#2b2d2b;--panel2:#343633;
+  --border:#494c47;--text:#e9e9e3;--muted:#b7b9b1;--accent:#9bcfc0;
+  --accent-bg:#314641;--ink:#172823;--red:#f3a99b;--sand:#918b7c;
+  --gold:#d5ba83;--plum:#bbaec5;--shadow:0 8px 24px #0003;
+}
+html[data-theme=dark] textarea.code,html[data-theme=dark] pre{background:#232523;color:#e9e9e3}
+html[data-theme=dark] .quiz-options button.incorrect{background:#533c37;border-color:var(--red)}
+html[data-theme=dark] .quiz-options button.correct{background:#314b41;color:#d6eee4}
+html[data-theme=dark] .hero{background:#30443e;border-color:#47645a}
+html[data-theme=dark] .hero .bar{background:#1e312b}
+html[data-theme=dark] .lesson-layout .lesson-outline{box-shadow:none}
+.theme-toggle{min-height:40px;white-space:nowrap;padding:7px 10px;font-size:13px}
+@media(max-width:760px){.theme-toggle{min-height:44px}.header-right .avatar{display:none}}
