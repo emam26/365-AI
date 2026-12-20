@@ -78,3 +78,10 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
    coreAssertions+=d.tests.length;
  }
  console.log('PASS: '+assignments.length+' runnable assignments / '+coreAssertions+' reference assertions.');
+
+ // Exported assertions must agree with the browser grader for comparisons.
+ const exported=evaluate('testCode({tests:[["1 in (1,2)",true],["1 == 1",true],["2 < 3",true]]})');
+ const exportRun=cp.spawnSync('python',['-c',exported],{encoding:'utf8',timeout:5000});
+ assert.equal(exportRun.status,0,exportRun.stderr);
+ assert(exportRun.stdout.includes('All tests passed'));
+ console.log('PASS: exported comparison assertions.');
