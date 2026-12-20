@@ -44,6 +44,23 @@ const assert=require('node:assert/strict');
  await page.getByRole('button',{name:'Quiz',exact:true}).click();
  assert(await page.getByText('Correct. The caller',{exact:false}).isVisible());
  assert.equal(await page.locator('#qanswer').inputValue(),'Returns a value to caller.');
+ // Real browser Python worker: correct code, wrong code and persisted evidence.
+ await page.getByRole('button',{name:'Practice',exact:true}).click();
+ await page.getByRole('button',{name:/Debug challenge Fix: print/}).click();
+ await page.locator('#editor').fill('def bill(price, qty):\n    return price * qty');
+ await page.getByRole('button',{name:'Run tests',exact:true}).click();
+ await page.waitForFunction(()=>s.passed[exerciseKey()]===true&&s.testEvidence[exerciseKey()]==='browser',{},{timeout:95000});
+ await page.reload();
+ await page.getByRole('button',{name:'Continue learning'}).click();
+ await page.getByRole('button',{name:'Practice',exact:true}).click();
+ await page.getByRole('button',{name:/Debug challenge Fix: print/}).click();
+ assert.equal(await page.evaluate(()=>s.passed[exerciseKey()]),true);
+ assert((await page.locator('#editor').inputValue()).includes('return price * qty'));
+ await page.locator('#editor').fill('def bill(price, qty):\n    return -1');
+ await page.getByRole('button',{name:'Run tests',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#output')?.textContent.includes('FAIL | bill'),{},{timeout:95000});
+ assert.equal(await page.evaluate(()=>s.passed[exerciseKey()]),false);
+ console.log('PASS: real Python worker, correct and incorrect code, persisted evidence');
  // Every topic has an objective quiz; models and exercise lists are data-valid.
  const coverage=await page.evaluate(()=>({quizzes:Object.keys(topicQuizzes).length,models:Object.keys(visualModels).length,bonus:bonusDrills.length,debug:Object.keys(debugDrills).length,interviews:interviews.length}));
  console.log('Coverage',coverage);
