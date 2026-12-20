@@ -199,3 +199,472 @@ const debugDrills={
   16:{title:"Fix: binary search boundary",task:"Find the target index or -1, including when only one candidate remains.",signature:"find_index(xs, target)",starter:"def find_index(xs, target):\n    lo, hi = 0, len(xs)-1\n    while lo < hi:\n        mid = (lo+hi)//2\n        if xs[mid] == target: return mid\n        if xs[mid] < target: lo = mid+1\n        else: hi = mid-1\n    return -1",tests:[["find_index([3],3)",0],["find_index([1,3,5],5)",2],["find_index([],3)",-1]],solution:"lo,hi=0,len(xs)-1\n    while lo<=hi:\n        mid=(lo+hi)//2\n        if xs[mid]==target: return mid\n        if xs[mid]<target: lo=mid+1\n        else: hi=mid-1\n    return -1",hint:"When lo equals hi, there is still one candidate."}
 };
 topicQuizzes[65]=[["What does cosine similarity compare?",["Direction of vectors","Only vector length","Document file size"],0,"Cosine normalizes the dot product by both vector lengths. A zero vector needs explicit handling."]];
+
+// Weekly transfer: small deterministic logic tasks, not full production systems.
+const transferChallenges={
+  "7": {
+    "day": 7,
+    "title": "Invoice total with validation",
+    "task": "Return the total of nonnegative integer prices in cents; return None if any price is negative. Empty order totals zero.",
+    "signature": "invoice_cents(prices)",
+    "tests": [
+      [
+        "invoice_cents([200,300])",
+        500
+      ],
+      [
+        "invoice_cents([])",
+        0
+      ],
+      [
+        "invoice_cents([100,-1])",
+        null
+      ],
+      [
+        "invoice_cents([0,0])",
+        0
+      ],
+      [
+        "invoice_cents([-1,100])",
+        null
+      ]
+    ],
+    "solution": "return None if any(p < 0 for p in prices) else sum(prices)",
+    "hint": "Validate all items before calculating.",
+    "kind": "Transfer challenge"
+  },
+  "14": {
+    "day": 14,
+    "title": "First unique event",
+    "task": "Return the first event ID that appears exactly once, or None. Preserve arrival order.",
+    "signature": "first_unique(events)",
+    "tests": [
+      [
+        "first_unique(['a','b','a','c'])",
+        "b"
+      ],
+      [
+        "first_unique(['a','a'])",
+        null
+      ],
+      [
+        "first_unique([])",
+        null
+      ],
+      [
+        "first_unique(['x','y'])",
+        "x"
+      ]
+    ],
+    "solution": "counts = {}\n    for e in events:\n        counts[e] = counts.get(e, 0) + 1\n    return next((e for e in events if counts[e] == 1), None)",
+    "hint": "Count frequencies first, then scan in original order.",
+    "kind": "Transfer challenge"
+  },
+  "21": {
+    "day": 21,
+    "title": "Merge inventory safely",
+    "task": "Return combined quantities by item from two dictionaries. Do not mutate either input. Missing quantities are zero.",
+    "signature": "merge_inventory(left, right)",
+    "tests": [
+      [
+        "merge_inventory({'a':2},{'a':3,'b':4})",
+        {
+          "a": 5,
+          "b": 4
+        }
+      ],
+      [
+        "merge_inventory({}, {})",
+        {}
+      ],
+      [
+        "merge_inventory({'x':1},{})",
+        {
+          "x": 1
+        }
+      ],
+      [
+        "(lambda a,b: [merge_inventory(a,b),a,b])({'a':1},{'a':2})",
+        [
+          {
+            "a": 3
+          },
+          {
+            "a": 1
+          },
+          {
+            "a": 2
+          }
+        ]
+      ]
+    ],
+    "solution": "out = dict(left)\n    for k, v in right.items():\n        out[k] = out.get(k, 0) + v\n    return out",
+    "hint": "Copy the first mapping and aggregate the second.",
+    "kind": "Transfer challenge"
+  },
+  "28": {
+    "day": 28,
+    "title": "Validate an API payload",
+    "task": "Given a dictionary, accept only a nonempty string name and a positive integer quantity (booleans do not count). Return True or False; additional fields allowed.",
+    "signature": "valid_order(payload)",
+    "tests": [
+      [
+        "valid_order({'name':'rice','quantity':2})",
+        true
+      ],
+      [
+        "valid_order({'name':' ','quantity':2})",
+        false
+      ],
+      [
+        "valid_order({'name':'x','quantity':True})",
+        false
+      ],
+      [
+        "valid_order({'name':'x','quantity':0})",
+        false
+      ],
+      [
+        "valid_order({})",
+        false
+      ]
+    ],
+    "solution": "return isinstance(payload.get('name'), str) and bool(payload['name'].strip()) and type(payload.get('quantity')) is int and payload['quantity'] > 0",
+    "hint": "Check missing keys, whitespace, type and boundary separately.",
+    "kind": "Transfer challenge"
+  },
+  "35": {
+    "day": 35,
+    "title": "Idempotent order ledger",
+    "task": "Process (id, amount) rows. Keep the first amount for each ID; return [accepted dictionary, list of conflicting IDs in encounter order]. Identical repeats are ignored, conflicting repeats are not overwritten.",
+    "signature": "order_ledger(rows)",
+    "tests": [
+      [
+        "order_ledger([('a',3),('a',3),('b',2),('a',4)])",
+        [
+          {
+            "a": 3,
+            "b": 2
+          },
+          [
+            "a"
+          ]
+        ]
+      ],
+      [
+        "order_ledger([])",
+        [
+          {},
+          []
+        ]
+      ],
+      [
+        "order_ledger([('x',0),('x',1),('x',2)])",
+        [
+          {
+            "x": 0
+          },
+          [
+            "x",
+            "x"
+          ]
+        ]
+      ],
+      [
+        "order_ledger([('x',2),('y',2)])",
+        [
+          {
+            "x": 2,
+            "y": 2
+          },
+          []
+        ]
+      ]
+    ],
+    "solution": "accepted = {}; conflicts = []\n    for k, v in rows:\n        if k not in accepted:\n            accepted[k] = v\n        elif accepted[k] != v:\n            conflicts.append(k)\n    return [accepted, conflicts]",
+    "hint": "Separate duplicate delivery from a disagreement.",
+    "kind": "Transfer challenge"
+  },
+  "42": {
+    "day": 42,
+    "title": "Normalize using training statistics",
+    "task": "Return transformed values (x - mean) / std using supplied training statistics. Return None when std is not positive. Never fit on the input values.",
+    "signature": "scale_features(values, mean, std)",
+    "tests": [
+      [
+        "scale_features([2,4],2,2)",
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        "scale_features([],0,1)",
+        []
+      ],
+      [
+        "scale_features([5],1,0)",
+        null
+      ],
+      [
+        "scale_features([1,3],2,1)",
+        [
+          -1,
+          1
+        ]
+      ],
+      [
+        "scale_features([2],0,-1)",
+        null
+      ]
+    ],
+    "solution": "return None if std <= 0 else [(x - mean) / std for x in values]",
+    "hint": "Use training constants, not the inference batch.",
+    "kind": "Transfer challenge"
+  },
+  "49": {
+    "day": 49,
+    "title": "Compute binary precision and recall",
+    "task": "Given equal-length lists of binary labels and predictions, return [precision, recall]. Use 0 when a denominator is zero; return None for length mismatch.",
+    "signature": "precision_recall(labels, predictions)",
+    "tests": [
+      [
+        "precision_recall([1,1,0,0],[1,0,1,0])",
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      [
+        "precision_recall([0,0],[0,0])",
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "precision_recall([1,1],[1,1])",
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        "precision_recall([1],[0,1])",
+        null
+      ],
+      [
+        "precision_recall([0,1],[1,1])",
+        [
+          0.5,
+          1
+        ]
+      ]
+    ],
+    "solution": "if len(labels) != len(predictions): return None\n    tp = sum(y == p == 1 for y,p in zip(labels,predictions))\n    return [tp / sum(predictions) if sum(predictions) else 0, tp / sum(labels) if sum(labels) else 0]",
+    "hint": "Count true positives, predicted positives and actual positives.",
+    "kind": "Transfer challenge"
+  },
+  "56": {
+    "day": 56,
+    "title": "Respect a token budget",
+    "task": "Given a list of nonnegative token lengths and a nonnegative budget, return the number of consecutive complete items that fit from the start. Stop at the first overflow; do not skip it.",
+    "signature": "fit_prefix(lengths, budget)",
+    "tests": [
+      [
+        "fit_prefix([3,4,2],7)",
+        2
+      ],
+      [
+        "fit_prefix([8,1],5)",
+        0
+      ],
+      [
+        "fit_prefix([],0)",
+        0
+      ],
+      [
+        "fit_prefix([0,1],0)",
+        1
+      ],
+      [
+        "fit_prefix([2,2],4)",
+        2
+      ]
+    ],
+    "solution": "count = 0\n    for n in lengths:\n        if n > budget: break\n        budget -= n\n        count += 1\n    return count",
+    "hint": "Track remaining budget and preserve sequence.",
+    "kind": "Transfer challenge"
+  },
+  "63": {
+    "day": 63,
+    "title": "Validate structured model output",
+    "task": "Parse a JSON string. Return its answer only if it is an object with a nonempty string answer and a boolean supported equal to True. Otherwise return None, including invalid JSON.",
+    "signature": "safe_answer(raw)",
+    "tests": [
+      [
+        "safe_answer('{\"answer\":\"yes\",\"supported\":true}')",
+        "yes"
+      ],
+      [
+        "safe_answer('{\"answer\":\"yes\",\"supported\":false}')",
+        null
+      ],
+      [
+        "safe_answer('{\"answer\":\"yes\",\"supported\":1}')",
+        null
+      ],
+      [
+        "safe_answer('bad')",
+        null
+      ],
+      [
+        "safe_answer('[]')",
+        null
+      ],
+      [
+        "safe_answer('{\"answer\":\" \",\"supported\":true}')",
+        null
+      ]
+    ],
+    "solution": "import json\n    try: value = json.loads(raw)\n    except (ValueError, TypeError): return None\n    if not isinstance(value, dict): return None\n    answer = value.get('answer')\n    return answer if value.get('supported') is True and isinstance(answer, str) and answer.strip() else None",
+    "hint": "Parsing is not schema validation; reject unsupported or invalid data.",
+    "kind": "Transfer challenge"
+  },
+  "70": {
+    "day": 70,
+    "title": "Permission-aware ranked retrieval",
+    "task": "Given rows [id, numeric score, permitted flag], return up to k permitted IDs in descending score, ties in ascending ID order. k is nonnegative. Never return a denied document.",
+    "signature": "rank_allowed(rows, k)",
+    "tests": [
+      [
+        "rank_allowed([['a',9,False],['b',2,True],['c',7,True]],2)",
+        [
+          "c",
+          "b"
+        ]
+      ],
+      [
+        "rank_allowed([['z',4,True],['a',4,True]],1)",
+        [
+          "a"
+        ]
+      ],
+      [
+        "rank_allowed([['x',2,False]],5)",
+        []
+      ],
+      [
+        "rank_allowed([['x',2,True]],0)",
+        []
+      ]
+    ],
+    "solution": "allowed = [r for r in rows if r[2]]\n    return [r[0] for r in sorted(allowed, key=lambda r: (-r[1], r[0]))[:k]]",
+    "hint": "Filter by permission before ranking and truncating.",
+    "kind": "Transfer challenge"
+  },
+  "77": {
+    "day": 77,
+    "title": "Authorize an agent action",
+    "task": "Return True only if action is allowed by role, target belongs to caller, and approval is True when action is 'refund'. Allowed actions by role: customer: read; agent: read, refund. Unknown roles/actions deny.",
+    "signature": "authorize(role, action, owner, approved)",
+    "tests": [
+      [
+        "authorize('agent','refund',True,True)",
+        true
+      ],
+      [
+        "authorize('agent','refund',True,False)",
+        false
+      ],
+      [
+        "authorize('customer','refund',True,True)",
+        false
+      ],
+      [
+        "authorize('agent','read',False,True)",
+        false
+      ],
+      [
+        "authorize('customer','read',True,False)",
+        true
+      ],
+      [
+        "authorize('unknown','read',True,True)",
+        false
+      ]
+    ],
+    "solution": "allowed = {'customer': {'read'}, 'agent': {'read','refund'}}\n    return bool(owner and action in allowed.get(role,set()) and (action != 'refund' or approved))",
+    "hint": "Require every applicable condition; default deny.",
+    "kind": "Transfer challenge"
+  },
+  "84": {
+    "day": 84,
+    "title": "Latency percentile",
+    "task": "Return nearest-rank p95 of nonnegative latency samples, or None if empty. Sort a copy; rank = ceiling(0.95 * n), one-based.",
+    "signature": "p95(samples)",
+    "tests": [
+      [
+        "p95([1,10,2,3])",
+        10
+      ],
+      [
+        "p95([])",
+        null
+      ],
+      [
+        "p95([0])",
+        0
+      ],
+      [
+        "p95(list(range(1,21)))",
+        19
+      ],
+      [
+        "(lambda a: [p95(a),a])([8,1,3])",
+        [
+          8,
+          [
+            8,
+            1,
+            3
+          ]
+        ]
+      ]
+    ],
+    "solution": "if not samples: return None\n    import math\n    return sorted(samples)[math.ceil(0.95 * len(samples))-1]",
+    "hint": "Nearest rank is not interpolation; do not mutate measurements.",
+    "kind": "Transfer challenge"
+  },
+  "90": {
+    "day": 90,
+    "title": "Release decision gate",
+    "task": "Return 'hold' if any required test is false or missing, 'rollback' if all required tests pass but live error rate exceeds limit, otherwise 'release'. Required: correctness, access, persistence. Rates are fractions.",
+    "signature": "release_gate(tests, error_rate, limit)",
+    "tests": [
+      [
+        "release_gate({'correctness':True,'access':True,'persistence':True},0.01,0.02)",
+        "release"
+      ],
+      [
+        "release_gate({'correctness':True,'access':False,'persistence':True},0,0.02)",
+        "hold"
+      ],
+      [
+        "release_gate({},0,0.02)",
+        "hold"
+      ],
+      [
+        "release_gate({'correctness':True,'access':True,'persistence':True},0.03,0.02)",
+        "rollback"
+      ],
+      [
+        "release_gate({'correctness':True,'access':True,'persistence':True},0.02,0.02)",
+        "release"
+      ]
+    ],
+    "solution": "if not all(tests.get(k) is True for k in ('correctness','access','persistence')): return 'hold'\n    return 'rollback' if error_rate > limit else 'release'",
+    "hint": "Fail missing quality gates before considering live metrics.",
+    "kind": "Transfer challenge"
+  }
+};

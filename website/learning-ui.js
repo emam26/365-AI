@@ -84,7 +84,7 @@ function competencyPanel(){
   return '<div class="panel section"><h2>Targeted revision</h2><p>'+attempted+' / '+total+' quiz questions attempted. Quiz results are evidence of recall, not proof of coding mastery.</p>'+(priorities.length?priorities.map(x=>'<div class="line row wrap"><div><b>Day '+x.day+' · '+esc(x.title)+'</b><br><small>'+x.wrong+' currently incorrect · '+x.due+' due for review</small></div>'+btn('Review topic','setDay('+x.day+')')+'</div>').join(''):'<p>No incorrect or due answers recorded. Unattempted questions are not assessed.</p>')+'</div>';
 }
 function assessment(){
-  return originalAssessment()+competencyPanel()+dailyRevisionPanel()+'<div class="panel section"><h2>Independent practice challenges</h2>'+takeHomes.map((x,i)=>'<details><summary>'+esc(x.title)+' · '+x.time+' min</summary><p>'+esc(x.brief)+'</p><ul>'+x.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul><label for="take-home-'+i+'">Your test results or implementation evidence</label><textarea id="take-home-'+i+'">'+esc(s.takeHome[i]||'')+'</textarea><div class="row wrap">'+btn('Save evidence','saveTakeHome('+i+')')+btn('Review related topic','setDay('+x.topic+')')+'</div></details>').join('')+'</div>';
+  return originalAssessment()+transferAssessmentPanel()+competencyPanel()+dailyRevisionPanel()+'<div class="panel section"><h2>Independent practice challenges</h2>'+takeHomes.map((x,i)=>'<details><summary>'+esc(x.title)+' · '+x.time+' min</summary><p>'+esc(x.brief)+'</p><ul>'+x.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul><label for="take-home-'+i+'">Your test results or implementation evidence</label><textarea id="take-home-'+i+'">'+esc(s.takeHome[i]||'')+'</textarea><div class="row wrap">'+btn('Save evidence','saveTakeHome('+i+')')+btn('Review related topic','setDay('+x.topic+')')+'</div></details>').join('')+'</div>';
 }
 function interview(){
   const cats=[...new Set(interviews.map(x=>x[0]))],q=interviews[interviewIndex],v=s.interview[interviewIndex]||{},ids=interviews.map((x,i)=>i).filter(i=>!queryCategory||interviews[i][0]===queryCategory);
@@ -222,4 +222,15 @@ function practiceGuidance(d,k){
  return '<div class="line"><label class="check"><input id="independent-mode" type="checkbox" '+(s.independentMode?'checked':'')+' onchange="setIndependentMode(this.checked)">Independent challenge mode</label><p class="muted">'+(s.independentMode?'Try unaided. Only the first example is shown; all tests still run. Tests are local, not secret.':'Predict an output, outline the steps, then implement. Reveal hints only if stuck.')+'</p><h3>Expected behavior</h3>'+sample.map(t=>'<pre>'+esc(t[0])+' → '+esc(pyLiteral(t[1]))+'</pre>').join('')+'</div>'+
  (s.independentMode?'': '<div class="line"><h3>Progressive hints</h3>'+(stage>=1?'<p><b>Approach:</b> '+esc(d.hint)+'</p>':'')+(stage>=2?'<p><b>Trace:</b> Work through this expression by hand. Record the changing values, then consider an empty input, a boundary, or a relevant error case.</p><pre>'+esc(d.tests[0][0])+'</pre>':'')+(stage>=3?'<p><b>Reference:</b> Explain why each line works, then close the notes and rewrite it.</p><pre>'+esc(d.signature.endsWith(':')?d.solution:'def '+d.signature+':\n    '+d.solution)+'</pre>':'')+(stage<3?btn(['Reveal approach','Reveal trace hint','Reveal reference solution'][stage],'advanceHint()'):'')+'</div>')+
  (record?.independentPass?'<p class="good-text">Browser tests passed in independent mode with no recorded hints. This is not proof of unseen mastery.</p>':'');
+}
+
+function startTransfer(dayNumber){
+  const list=exerciseList(lessons[dayNumber-1]),index=list.findIndex(x=>x.kind==='Transfer challenge');
+  if(index<0)return;setDay(dayNumber);s.independentMode=true;chooseExercise(index);
+}
+function transferAssessmentPanel(){
+  return '<section class="panel section"><h2>Weekly independent logic challenges</h2><p class="muted">Try without notes or hints. Each challenge combines concepts in a different context. These are small executable checks, not a certification of production engineering competence.</p>'+Object.values(transferChallenges).map(c=>{
+    const list=exerciseList(lessons[c.day-1]),idx=list.findIndex(x=>x.kind==='Transfer challenge'),key=c.day+':'+(idx+1),record=s.practiceHistory[key],status=record?.independentPass&&s.passed[key]?'Independent-mode test pass':s.passed[key]?'Tests passed':record?.status==='failed'?'Retry needed':'Not verified';
+    return '<div class="line row wrap"><div><b>Topic '+c.day+' · '+esc(c.title)+'</b><br><small>'+esc(status)+' · '+c.tests.length+' cases</small></div>'+btn('Start challenge','startTransfer('+c.day+')')+'</div>';
+  }).join('')+'</section>';
 }

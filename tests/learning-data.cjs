@@ -108,3 +108,8 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
  assert.equal(evaluate('s.day=1;s.independentMode=true;s.hintUse={};practiceGuidance(selectedExercise(),exerciseKey()).includes("Reveal approach")'),false);
  assert.equal(evaluate('s.independentMode=false;practiceGuidance(selectedExercise(),exerciseKey()).includes("Reveal approach")'),true);
  console.log("PASS: progressive hint gating and independent practice evidence.");
+
+ assert.equal(evaluate('Object.keys(transferChallenges).length'),13);
+ assert(evaluate('Object.values(transferChallenges).every(c=>c.tests.length>=4&&exerciseList(lessons[c.day-1]).at(-1).kind==="Transfer challenge")'));
+ assert(evaluate('transferAssessmentPanel().includes("Release decision gate")'));
+ console.log("PASS: 13 weekly transfer challenges with boundary, invalid-input or failure cases.");

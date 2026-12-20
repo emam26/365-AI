@@ -49,6 +49,15 @@ const assert=require('node:assert/strict');
  for(let i=0;i<7;i++){let n=page.getByRole('button',{name:'Next step'});if(await n.isDisabled())break;await n.click()}
  assert(await page.getByText('target absent.',{exact:false}).isVisible());
  await page.getByRole('button',{name:'Assessments & interviews'}).click();
+ assert(await page.getByRole('heading',{name:'Weekly independent logic challenges'}).isVisible());
+ await page.getByRole('button',{name:'Start challenge'}).first().click();
+ assert(await page.getByRole('checkbox',{name:'Independent challenge mode'}).isChecked());
+ assert(await page.getByRole('button',{name:/Transfer challenge Invoice total with validation/}).isVisible());
+ await page.getByRole('checkbox',{name:'Independent challenge mode'}).uncheck();
+ await page.getByRole('button',{name:'Topics',exact:true}).click();
+ await page.locator('#topic-search').fill('binary search');
+ await page.getByRole('button',{name:/Searching & sorting/}).click();
+ await page.getByRole('button',{name:'Assessments & interviews'}).click();
  await page.getByRole('button',{name:'Interview questions'}).click();
  await page.locator('#interview-category').selectOption('RAG');
  assert(await page.getByRole('heading',{name:'When should you use RAG instead of fine-tuning?'}).isVisible());
