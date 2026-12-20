@@ -26,6 +26,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate curriculum and reference solutions
+        run: node tests/learning-data.cjs
       - name: Verify static entry point
         run: test -f website/index.html
       - uses: actions/upload-pages-artifact@v4
