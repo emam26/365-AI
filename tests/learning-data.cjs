@@ -64,3 +64,17 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
  assert.equal(grade('def f(x):\n print("PASS")\n return -1',[['f(2)',4]]),0);
  assert.equal(grade('def f(x): return x',[]),0);
  console.log('PASS: embedded grader semantics — correct, partial, incorrect, exceptions, namespace collisions, printed PASS and empty tests.');
+
+
+ // Validate every runnable core and supplemental assignment, using the same
+ // reference-source construction as the learner's practice screen.
+ const assignments=JSON.parse(evaluate('JSON.stringify(lessons.flatMap(d=>exerciseList(d).filter(x=>x.tests).map(x=>({...x,day:d.day}))))'));
+ assert(assignments.length>=63,'Missing runnable programming assignments');
+ let coreAssertions=0;
+ for(const d of assignments){
+   assert(Array.isArray(d.tests)&&d.tests.length>0,'Empty tests: day '+d.day);
+   const source=d.signature.endsWith(':')?d.solution:'def '+d.signature+':\n    '+d.solution;
+   assert.equal(grade(source,d.tests),d.tests.length,'Reference failed: day '+d.day+' '+d.signature);
+   coreAssertions+=d.tests.length;
+ }
+ console.log('PASS: '+assignments.length+' runnable assignments / '+coreAssertions+' reference assertions.');
