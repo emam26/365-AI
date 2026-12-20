@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),cp=require('node:child_process'),path=require('node:path');
 const root=path.join(__dirname,'..','website'),context=vm.createContext({console,Date,URL,Math,document:{querySelector:()=>({}),getElementById:()=>null},window:{},setTimeout:()=>0});
 function load(file){vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file})}
-for(const file of ['curriculum.js','problems.js','math.js','practice-bank.js','teaching.js','topic-notes.js','learning-plus.js','learning-ui.js','study.js'])load(file);
+for(const file of ['curriculum.js','problems.js','math.js','practice-bank.js','teaching.js','topic-notes.js','learning-plus.js','labs.js','learning-ui.js','study.js'])load(file);
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8').split('const mobileQuery=')[0];vm.runInContext(app,context);
 const evaluate=code=>vm.runInContext(code,context);
 assert.equal(evaluate('lessons.length'),90);
@@ -113,3 +113,6 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
  assert(evaluate('Object.values(transferChallenges).every(c=>c.tests.length>=4&&exerciseList(lessons[c.day-1]).at(-1).kind==="Transfer challenge")'));
  assert(evaluate('transferAssessmentPanel().includes("Release decision gate")'));
  console.log("PASS: 13 weekly transfer challenges with boundary, invalid-input or failure cases.");
+
+ assert.equal(evaluate('integratedLabs.length'),6);
+ assert(evaluate('integratedLabPanel().includes("Permission-filtered TF-IDF retrieval")'));

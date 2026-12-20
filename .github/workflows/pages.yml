@@ -35,6 +35,10 @@ jobs:
           python-version: '3.12'
       - name: Validate curriculum and reference solutions
         run: node tests/learning-data.cjs
+      - name: Validate integrated local labs
+        run: |
+          python -m pip install fastapi==0.115.12 httpx==0.28.1 scikit-learn==1.6.1
+          node tests/labs.cjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1

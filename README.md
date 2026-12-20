@@ -51,3 +51,10 @@ This test checks content coverage, reference solutions using installed Python, g
 - The curriculum topic number is independent of the study-day count. A local calendar date is recorded on a study action (e.g. reviewing a concept, answering a quiz, writing code or saving exercise evidence). Browsing, switching themes, and skipped calendar dates do not add days.
 - Download exercises directly from the practice screen. GitHub submission tracking is no longer part of the academy; existing records remain in progress backups for compatibility.
 - Toggle between the neutral-earth light theme and ash-charcoal dark theme using the header button. The preference and study history are saved with the existing browser-local progress.
+
+## Learning retention and practical labs
+
+- Recall mode asks learners to explain concepts before seeing references; spaced review uses 1, 3, 7, 14 and 30-day intervals (self-rated).
+- Daily revision combines missed quiz/recall items and coding test failures. Independent mode hides hints and shows a single example, but all local tests still run; it is not a protected exam.
+- 13 weekly executable transfer challenges and 6 integrated local labs are available in Assessments. Labs supply starter code, acceptance tests and a local run guide. Test output is self-reported; no claim of production readiness.
+- To validate the six lab reference implementations: `python -m pip install fastapi==0.115.12 httpx==0.28.1 scikit-learn==1.6.1` then `node tests/labs.cjs`.

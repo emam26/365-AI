@@ -84,7 +84,7 @@ function competencyPanel(){
   return '<div class="panel section"><h2>Targeted revision</h2><p>'+attempted+' / '+total+' quiz questions attempted. Quiz results are evidence of recall, not proof of coding mastery.</p>'+(priorities.length?priorities.map(x=>'<div class="line row wrap"><div><b>Day '+x.day+' · '+esc(x.title)+'</b><br><small>'+x.wrong+' currently incorrect · '+x.due+' due for review</small></div>'+btn('Review topic','setDay('+x.day+')')+'</div>').join(''):'<p>No incorrect or due answers recorded. Unattempted questions are not assessed.</p>')+'</div>';
 }
 function assessment(){
-  return originalAssessment()+transferAssessmentPanel()+competencyPanel()+dailyRevisionPanel()+'<div class="panel section"><h2>Independent practice challenges</h2>'+takeHomes.map((x,i)=>'<details><summary>'+esc(x.title)+' · '+x.time+' min</summary><p>'+esc(x.brief)+'</p><ul>'+x.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul><label for="take-home-'+i+'">Your test results or implementation evidence</label><textarea id="take-home-'+i+'">'+esc(s.takeHome[i]||'')+'</textarea><div class="row wrap">'+btn('Save evidence','saveTakeHome('+i+')')+btn('Review related topic','setDay('+x.topic+')')+'</div></details>').join('')+'</div>';
+  return originalAssessment()+transferAssessmentPanel()+integratedLabPanel()+competencyPanel()+dailyRevisionPanel()+'<div class="panel section"><h2>Independent practice challenges</h2>'+takeHomes.map((x,i)=>'<details><summary>'+esc(x.title)+' · '+x.time+' min</summary><p>'+esc(x.brief)+'</p><ul>'+x.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul><label for="take-home-'+i+'">Your test results or implementation evidence</label><textarea id="take-home-'+i+'">'+esc(s.takeHome[i]||'')+'</textarea><div class="row wrap">'+btn('Save evidence','saveTakeHome('+i+')')+btn('Review related topic','setDay('+x.topic+')')+'</div></details>').join('')+'</div>';
 }
 function interview(){
   const cats=[...new Set(interviews.map(x=>x[0]))],q=interviews[interviewIndex],v=s.interview[interviewIndex]||{},ids=interviews.map((x,i)=>i).filter(i=>!queryCategory||interviews[i][0]===queryCategory);
@@ -233,4 +233,15 @@ function transferAssessmentPanel(){
     const list=exerciseList(lessons[c.day-1]),idx=list.findIndex(x=>x.kind==='Transfer challenge'),key=c.day+':'+(idx+1),record=s.practiceHistory[key],status=record?.independentPass&&s.passed[key]?'Independent-mode test pass':s.passed[key]?'Tests passed':record?.status==='failed'?'Retry needed':'Not verified';
     return '<div class="line row wrap"><div><b>Topic '+c.day+' · '+esc(c.title)+'</b><br><small>'+esc(status)+' · '+c.tests.length+' cases</small></div>'+btn('Start challenge','startTransfer('+c.day+')')+'</div>';
   }).join('')+'</section>';
+}
+
+function downloadLab(index,kind){
+ const lab=integratedLabs[index];if(!lab)return;
+ if(kind==='starter')download('lab.py',lab.starter);
+ else if(kind==='tests')download('test_lab.py',lab.tests);
+ else if(kind==='guide')download(lab.id+'-README.md','# '+lab.title+'\n\n'+lab.brief+'\n\n## Goals\n'+lab.goals.map(g=>'- '+g).join('\n')+'\n\n## Run\nSave lab.py and test_lab.py together in a new directory. Create and activate a fresh Python 3.12 virtual environment.\n\n```bash\n'+(lab.packages.length?'python -m pip install '+lab.packages.map(x=>'"'+x+'"').join(' ')+'\n':'')+'python -m unittest -v test_lab\n```\n\nImplement TODOs; record actual test output and one limitation. Passing these cases is not proof of production readiness.');
+}
+function saveLabEvidence(i){const value=$('lab-evidence-'+i).value.trim();s.labEvidence[integratedLabs[i].id]=value;if(value)noteStudy('integrated lab evidence');save();toast('Self-reported lab evidence saved.')}
+function integratedLabPanel(){
+ return '<section class="panel section"><h2>Integrated practical labs</h2><p class="muted">Run these projects locally in separate environments. Download the starter, tests and guide. Tests are executable but the academy cannot verify your local results automatically.</p>'+integratedLabs.map((l,i)=>'<details class="line"><summary>'+esc(l.title)+' · '+l.minutes+' min</summary><p>'+esc(l.brief)+'</p><ul>'+l.goals.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ul><p><b>Dependencies:</b> '+esc(l.packages.join(', ')||'Python standard library')+'</p><div class="row wrap">'+btn('Download starter','downloadLab('+i+',\'starter\')')+btn('Download tests','downloadLab('+i+',\'tests\')')+btn('Download guide','downloadLab('+i+',\'guide\')')+btn('Review topic','setDay('+l.topic+')')+'</div><label for="lab-evidence-'+i+'">Actual test output and limitation (self-reported)</label><textarea id="lab-evidence-'+i+'">'+esc(s.labEvidence[l.id]||'')+'</textarea>'+btn('Save lab evidence','saveLabEvidence('+i+')')+'</details>').join('')+'</section>';
 }
