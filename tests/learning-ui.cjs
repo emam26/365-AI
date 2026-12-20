@@ -22,6 +22,23 @@ const assert=require('node:assert/strict');
  assert(await page.getByText('Correct. A many-to-one foreign key',{exact:false}).isVisible());
  await page.getByRole('button',{name:'System design',exact:true}).click();
  assert(await page.getByRole('heading',{name:'Scaling and load balancing'}).isVisible());
+ await page.getByRole('button',{name:'Back to topics'}).click();
+ await page.locator('#topic-search').fill('publish-subscribe');
+ await page.getByRole('button',{name:/Publish-subscribe and fanout/}).click();
+ await page.getByRole('button',{name:'3. Fan out',exact:true}).click();
+ assert(await page.locator('.foundation-board').isVisible());
+ assert(await page.locator('.foundation-board').getByText('subscription 3',{exact:true}).isVisible());
+ await page.getByRole('button',{name:'Back to topics'}).click();
+ await page.locator('#topic-search').fill('consistent hashing');
+ await page.getByRole('button',{name:/Consistent hashing and virtual nodes/}).click();
+ await page.getByRole('button',{name:'2. Find clockwise owner',exact:true}).click();
+ assert(await page.locator('.foundation-board').getByText('owner: C',{exact:true}).isVisible());
+ await page.getByRole('button',{name:'Next diagram'}).click();
+ assert(await page.locator('.foundation-board').getByText('owner: D',{exact:true}).isVisible());
+ await page.setViewportSize({width:390,height:844});
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'hash ring mobile overflow');
+ await page.setViewportSize({width:1440,height:900});
+
  await page.getByRole('button',{name:'Home',exact:true}).click();
  await page.getByRole('button',{name:'Continue learning'}).click();
  await page.getByRole('heading',{name:'Learn the concept'}).waitFor();
@@ -132,3 +149,4 @@ const assert=require('node:assert/strict');
  console.log('PASS: desktop/mobile navigation, concept stepping, search, visual computation, quiz feedback, bonus/debug, filtered interviews, persistence and responsive width');
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});
+

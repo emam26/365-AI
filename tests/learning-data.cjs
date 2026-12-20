@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),cp=require('node:child_process'),path=require('node:path');
 const root=path.join(__dirname,'..','website'),context=vm.createContext({console,Date,URL,Math,document:{querySelector:()=>({}),getElementById:()=>null},window:{},setTimeout:()=>0});
 function load(file){vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file})}
-for(const file of ['curriculum.js','problems.js','math.js','practice-bank.js','teaching.js','topic-notes.js','learning-plus.js','labs.js','foundations.js','learning-ui.js','study.js'])load(file);
+for(const file of ['curriculum.js','problems.js','math.js','practice-bank.js','teaching.js','topic-notes.js','learning-plus.js','labs.js','foundations.js','foundation-expansion.js','learning-ui.js','study.js'])load(file);
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8').split('const mobileQuery=')[0];vm.runInContext(app,context);
 const evaluate=code=>vm.runInContext(code,context);
 assert.equal(evaluate('lessons.length'),90);
@@ -118,21 +118,30 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
  assert(evaluate('integratedLabPanel().includes("Permission-filtered TF-IDF retrieval")'));
 
  // Visual foundation modules: data integrity, each diagram, quiz and revision.
- assert.equal(evaluate('foundations.length'),26);
- assert.equal(evaluate('new Set(foundations.map(x=>x.id)).size'),26);
+ assert.equal(evaluate('foundations.length'),41);
+ assert.equal(evaluate('new Set(foundations.map(x=>x.id)).size'),41);
  assert(evaluate('foundations.every(x=>x.frames.length===4&&x.topic>=1&&x.topic<=90&&x.choices.length===3&&Number.isInteger(x.correct)&&x.correct>=0&&x.correct<x.choices.length&&x.why&&x.frames.every(f=>f.flow.length>=3&&f.flow.length%2===1&&f.flow.every(v=>typeof v==="string"&&v.trim())&&f.note))'));
  assert(evaluate('foundations.every(x=>x.frames.every((_,i)=>foundationDiagram(x,i).includes("foundation-flow")))'));
  assert(evaluate('foundations.every(x=>{foundationId=x.id;foundationStep=0;return foundationPage().includes(x.title.replaceAll("&","&amp;"))||foundationPage().includes(esc(x.title))})'));
  assert.equal(evaluate('s.foundationStudy={"db-model":{correct:false,due:0}};foundationDue(1)[0].key'),'db-model');
  assert(evaluate('revisionItems(1).some(x=>x.kind==="foundation"&&x.key==="db-model")'));
  assert(evaluate('foundationLinks(27).includes("B-tree indexes")'));
- console.log("PASS: 26 visual foundations, 104 diagram states, recall questions, revision and curriculum links.");
+ console.log("PASS: 41 visual foundations, 164 diagram states, recall questions, revision and curriculum links.");
 
  assert.equal(evaluate('navs.some(x=>x[0]==="Foundations")'),false);
  assert(evaluate('foundations.every(x=>x.concept.length>100&&x.example.length>80&&x.pitfall.length>60&&x.prompt&&x.answer)'));
  assert(evaluate('curriculumMatches("relational model").theory.some(x=>x.id==="db-model")'));
  assert(evaluate('curriculumMatches("binary search").core.length>0'));
  assert(evaluate('phaseFilter=1;foundationOnly=false;curriculumMatches("").theory.some(x=>x.id==="db-model")'));
- assert(evaluate('foundationOnly=true;curriculumMatches("").theory.length===26&&curriculumMatches("").core.length===0'));
+ assert(evaluate('foundationOnly=true;curriculumMatches("").theory.length===41&&curriculumMatches("").core.length===0'));
  assert(evaluate('foundationId="indexes";foundationDetail=true;curriculum().includes("Understand the logic")&&curriculum().includes("Worked example")&&curriculum().includes("Back to topics")'));
- console.log("PASS: visual theory merged into Topics, integrated phase/search filtering, expanded 26 explanations.");
+ console.log("PASS: visual theory merged into Topics, integrated phase/search filtering, expanded 41 explanations.");
+
+
+assert.equal(evaluate('ringOwner([["A",10],["B",40],["C",75]],52)'),"C");
+assert.equal(evaluate('ringOwner([["A",10],["B",40],["C",75],["D",60]],52)'),"D");
+assert.equal(evaluate('ringOwner([["A",10],["B",40],["C",75],["D",60]],65)'),"C");
+assert.equal(evaluate('ringOwner([["A",10],["B",40],["C",75],["D",60]],90)'),"A");
+assert(evaluate('foundationDiagram(foundations.find(x=>x.id==="pubsub"),2).includes("foundation-board")'));
+assert(evaluate('foundationDiagram(foundations.find(x=>x.id==="hash-ring"),2).includes("owner: D")'));
+console.log("PASS: fanout board, clockwise ring, node addition, wraparound and unchanged owner.");

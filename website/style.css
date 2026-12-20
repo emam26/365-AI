@@ -172,3 +172,14 @@ html[data-theme=dark] .lesson-layout .lesson-outline{box-shadow:none}
 
 .theory-topic{border-left:3px solid var(--accent)}
 .theory-topic:hover{border-left-color:var(--accent)}
+
+
+/* Concept sketchboard: readable labels, real graph edges, selectable explanation steps. */
+.foundation-flow.board-flow{display:block;overflow-x:auto;justify-content:initial;background-image:radial-gradient(var(--border) 0.7px,transparent 0.7px);background-size:16px 16px}
+.foundation-board{display:block;width:100%;min-width:500px;height:auto;margin:auto;font-family:inherit}
+.board-label{fill:var(--text);font-size:13px;font-weight:650}
+.board-note{fill:var(--muted);font-size:12px}
+.foundation-step-list{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.foundation-step-list button{flex:1 1 128px;font-size:12px;text-align:left}
+.foundation-step-list button[aria-current=step]{border-color:var(--accent);background:var(--panel2);font-weight:700}
+.foundation-sources a{overflow-wrap:anywhere}

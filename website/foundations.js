@@ -1559,12 +1559,13 @@ function foundationDue(now=Date.now()){
 }
 function foundationDiagram(x,index){
  const f=x.frames[index];
+ const graph=typeof foundationGraph==="function"?foundationGraph(x,index):"";
  const rows=f.flow.map((value,i)=>{
    if(i%2===1)return '<div class="foundation-edge"><span class="foundation-arrow-text">'+esc(value)+'</span><span class="foundation-arrow" aria-hidden="true">→</span></div>';
    const [heading,...details]=value.split('|').map(v=>v.trim()).filter(Boolean);
    return '<div class="foundation-node"><strong>'+esc(heading)+'</strong>'+details.map(t=>'<span class="foundation-node-detail">'+esc(t)+'</span>').join('')+'</div>';
  }).join('');
- return '<figure class="foundation-figure" aria-label="'+esc(x.title+' — '+f.title)+'"><div class="foundation-flow">'+rows+'</div><figcaption><b>'+esc(f.title)+': </b>'+esc(f.note)+'</figcaption></figure>';
+ return '<figure class="foundation-figure" aria-label="'+esc(x.title+' — '+f.title)+'"><div class="foundation-flow'+(graph?' board-flow':'')+'">'+(graph||rows)+'</div><figcaption><b>'+esc(f.title)+': </b>'+esc(f.note)+'</figcaption></figure>';
 }
 function foundationQuiz(x){
  const prev=s.foundationStudy[x.id],due=prev&&Number(prev.due)<=Date.now(),feedback=prev?.correct&&due?null:prev;
@@ -1579,7 +1580,7 @@ function foundationLinks(dayNumber){
 }
 function backToTopics(){foundationDetail=false;foundationQuizOnly=false;openPage('Curriculum')}
 function foundationExplanation(x){
- return '<section class="panel section"><h2>Understand the logic</h2><p>'+esc(x.concept)+'</p><div class="line"><h3>Worked example</h3><p>'+esc(x.example)+'</p></div><div class="line"><h3>Common mistake and trade-offs</h3><p>'+esc(x.pitfall)+'</p></div><div class="line"><h3>Explain it yourself</h3><p>'+esc(x.prompt)+'</p><details><summary>Compare with reference explanation</summary><p>'+esc(x.answer)+'</p></details></div></section>';
+ return '<section class="panel section"><h2>Understand the logic</h2><p>'+esc(x.concept)+'</p><div class="line"><h3>Worked example</h3><p>'+esc(x.example)+'</p></div><div class="line"><h3>Common mistake and trade-offs</h3><p>'+esc(x.pitfall)+'</p></div><div class="line"><h3>Explain it yourself</h3><p>'+esc(x.prompt)+'</p><details><summary>Compare with reference explanation</summary><p>'+esc(x.answer)+'</p></details></div><div class="line foundation-sources"><h3>Further reading</h3><a href="'+esc(x.source||'https://designingsystems.dev/')+'" target="_blank" rel="noopener noreferrer">'+(x.source?'Technical reference':'Designing Systems topic guide')+'</a>'+(x.source&&x.source!=='https://designingsystems.dev/'?' · <a href="https://designingsystems.dev/" target="_blank" rel="noopener noreferrer">Curriculum reference</a>':'')+'</div></section>';
 }
 function foundationPage(){
  const x=currentFoundation(),counts=foundationCounts(),groups=[...new Map(foundations.map(x=>[x.category,x.group])).entries()],items=foundations.filter(v=>v.category===x.category),index=Math.max(0,Math.min(x.frames.length-1,foundationStep)),f=x.frames[index];
@@ -1588,6 +1589,7 @@ function foundationPage(){
  '<div class="tabs section" aria-label="Foundation groups">'+groups.map(([key,label])=>'<button aria-pressed="'+(x.category===key)+'" class="'+(x.category===key?'selected':'')+'" onclick="changeFoundationCategory(\''+key+'\')">'+esc(label)+'</button>').join('')+'</div></section>'+
  '<div class="foundation-layout section"><aside class="foundation-outline" aria-label="Foundation topics"><div class="panel stack"><h2>'+esc(x.group)+'</h2><div class="outline-list">'+items.map(t=>'<button class="'+(t.id===x.id?'current':'')+'" aria-current="'+(t.id===x.id?'true':'false')+'" onclick="openFoundation(\''+t.id+'\')">'+esc(t.title)+(s.foundationStudy[t.id]?.correct?' ✓':'')+'</button>').join('')+'</div></div></aside>'+
  '<div class="foundation-main"><section class="panel"><h2>'+esc(x.title)+'</h2><p>'+esc(x.summary)+'</p>'+
- (foundationQuizOnly?'': '<div class="row wrap section"><strong>Step '+(index+1)+' / '+x.frames.length+'</strong><span class="muted">'+esc(f.title)+'</span></div>'+foundationDiagram(x,index)+'<div class="row wrap"><button onclick="stepFoundation(-1)" '+(index===0?'disabled':'')+'>Previous diagram</button><button class="primary" onclick="stepFoundation(1)" '+(index===x.frames.length-1?'disabled':'')+'>Next diagram</button></div>')+
+ (foundationQuizOnly?'': '<div class="row wrap section"><strong>Step '+(index+1)+' / '+x.frames.length+'</strong><span class="muted">'+esc(f.title)+'</span></div>'+foundationDiagram(x,index)+'<div class="foundation-step-list" aria-label="Choose diagram">'+x.frames.map((step,i)=>'<button aria-current="'+(i===index?'step':'false')+'" onclick="stepFoundation('+(i-index)+')">'+(i+1)+'. '+esc(step.title)+'</button>').join('')+'</div><div class="row wrap"><button onclick="stepFoundation(-1)" '+(index===0?'disabled':'')+'>Previous diagram</button><button class="primary" onclick="stepFoundation(1)" '+(index===x.frames.length-1?'disabled':'')+'>Next diagram</button></div>')+
  '<div class="row wrap section">'+btn('Open related coding topic','setDay('+x.topic+')')+'</div></section>'+ (foundationQuizOnly?'':foundationExplanation(x))+foundationQuiz(x)+'</div></div>';
 }
+
