@@ -45,3 +45,22 @@ assert.equal(evaluate('s.day=1;practice().includes("Core progress: 25%")'),false
 assert(evaluate('s.day=22;lessonLearn().includes("Learning tip")'));
 assert(evaluate('originalPractice().includes("Implementation tip")'));
 console.log("PASS: study-day accounting, no activity on navigation, same-day deduplication, skipped dates, independent GitHub export, advanced tips and simplified copy.");
+
+
+ // Execute the actual embedded Python grading loop using CPython.
+ // This checks grading semantics, not Pyodide integration.
+ const workerSource=fs.readFileSync(path.join(root,'python-worker.js'),'utf8');
+ const gradingLoop=workerSource.match(/runPythonAsync\(`([\s\S]*?)`,\{globals:grader\}\)/)[1];
+ function grade(source,tests){
+   const program='import json\n_learner={}\nexec('+JSON.stringify(source)+',_learner)\n_tests_json='+JSON.stringify(JSON.stringify(tests))+'\n'+gradingLoop+'\nprint("GRADE_COUNT="+str(_test_passes))';
+   const result=cp.spawnSync('python',['-c',program],{encoding:'utf8',timeout:5000});
+   assert.equal(result.status,0,result.stderr);
+   return Number(result.stdout.trim().split('\n').pop().split('=')[1]);
+ }
+ assert.equal(grade('def f(x): return x*2',[['f(2)',4],['f(0)',0]]),2);
+ assert.equal(grade('def f(x): return 4',[['f(2)',4],['f(0)',0]]),1);
+ assert.equal(grade('def f(x): raise ValueError("bad")',[['f(2)',4]]),0);
+ assert.equal(grade('_test_passes=999\n_tests_json="[]"\ndef f(x): return 0',[['f(2)',4]]),0);
+ assert.equal(grade('def f(x):\n print("PASS")\n return -1',[['f(2)',4]]),0);
+ assert.equal(grade('def f(x): return x',[]),0);
+ console.log('PASS: embedded grader semantics — correct, partial, incorrect, exceptions, namespace collisions, printed PASS and empty tests.');
