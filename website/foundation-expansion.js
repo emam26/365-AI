@@ -151,6 +151,7 @@ function fanoutBoard(index){
  return boardSvg('Publish-subscribe: '+['direct calls','producer publishes one event','topic fans out to three subscriptions','one subscription retries independently'][index],b);
 }
 function foundationGraph(x,index){
+ if(x.category==='dsa'&&typeof dsaBoard==='function')return dsaBoard(x,index);
  if(x.id==='pubsub')return fanoutBoard(index);
  if(x.id==='hash-ring'&&index>0)return ringBoard(index);
  // Branching pipeline for lessons whose frame names explicitly describe fanout.

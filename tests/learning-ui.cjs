@@ -39,6 +39,21 @@ const assert=require('node:assert/strict');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'hash ring mobile overflow');
  await page.setViewportSize({width:1440,height:900});
 
+
+ await page.getByRole('button',{name:'Back to topics'}).click();
+ await page.getByRole('button',{name:'DSA (21)',exact:true}).click();
+ assert(await page.getByRole('heading',{name:'Data structures & algorithms'}).isVisible());
+ assert.equal(await page.locator('[data-topic-kind="theory"]').count(),21);
+ assert.equal(await page.locator('[data-topic-kind="coding"]').count(),7);
+ await page.getByRole('button',{name:/Breadth-first and depth-first search/}).click();
+ await page.getByRole('button',{name:'3. BFS layer two',exact:true}).click();
+ assert(await page.locator('.foundation-board').isVisible());
+ await page.getByRole('button',{name:'BFS',exact:true}).click();
+ assert.equal(await page.evaluate(()=>s.foundationStudy['dsa-bfs-dfs']?.correct),true);
+ await page.getByRole('button',{name:'Practice matching LeetCode problems'}).click();
+ assert.equal(await page.evaluate(()=>dsaTopic),'Graphs, BFS, DFS, shortest paths and union-find');
+ await page.getByRole('button',{name:'Study DSA concepts'}).click();
+ assert(await page.getByRole('heading',{name:'Data structures & algorithms'}).isVisible());
  await page.getByRole('button',{name:'Home',exact:true}).click();
  await page.getByRole('button',{name:'Continue learning'}).click();
  await page.getByRole('heading',{name:'Learn the concept'}).waitFor();
