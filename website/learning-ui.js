@@ -71,8 +71,20 @@ function practice(){
   '<div class="panel topic-progress">'+progressLabel()+'</div><div class="lesson-layout">'+topicNav()+'<div class="lesson-main"><div class="lesson-tabs" aria-label="Lesson mode">'+tabs.map(t=>'<button aria-pressed="'+(t===active)+'" class="'+(t===active?'selected':'')+'" onclick="chooseLessonTab(\''+t+'\')">'+t+'</button>').join('')+'</div>'+({Learn:lessonLearn,Visualize:lessonVisual,Practice:practiceContent,Quiz:lessonQuiz}[active])()+'</div></div>';
 }
 function saveTakeHome(i){const v=$('take-home-'+i).value.trim();s.takeHome[i]=v;if(v)noteStudy("assessment");save();toast('Assessment evidence saved locally.')}
+function competencyPanel(){
+  const rows=lessons.map(d=>{
+    const qs=topicQuizzes[d.day]||[];
+    const attempted=qs.filter((_,i)=>s.quiz[quizKey(d.day,i)]).length;
+    const wrong=qs.filter((_,i)=>{const a=s.quiz[quizKey(d.day,i)];return a&&!a.correct}).length;
+    const due=qs.filter((_,i)=>{const a=s.review[quizKey(d.day,i)];return a&&Number(a.due)<=Date.now()}).length;
+    return {day:d.day,title:d.title,attempted,wrong,due,total:qs.length};
+  });
+  const priorities=rows.filter(x=>x.wrong||x.due).sort((a,b)=>b.wrong-a.wrong||b.due-a.due||a.day-b.day);
+  const attempted=rows.reduce((n,x)=>n+x.attempted,0),total=rows.reduce((n,x)=>n+x.total,0);
+  return '<div class="panel section"><h2>Targeted revision</h2><p>'+attempted+' / '+total+' quiz questions attempted. Quiz results are evidence of recall, not proof of coding mastery.</p>'+(priorities.length?priorities.map(x=>'<div class="line row wrap"><div><b>Day '+x.day+' · '+esc(x.title)+'</b><br><small>'+x.wrong+' currently incorrect · '+x.due+' due for review</small></div>'+btn('Review topic','setDay('+x.day+');chooseLessonTab("Learn")')+'</div>').join(''):'<p>No incorrect or due answers recorded. Unattempted questions are not assessed.</p>')+'</div>';
+}
 function assessment(){
-  return originalAssessment()+reviewPanel()+'<div class="panel section"><h2>Independent practice challenges</h2>'+takeHomes.map((x,i)=>'<details><summary>'+esc(x.title)+' · '+x.time+' min</summary><p>'+esc(x.brief)+'</p><ul>'+x.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul><label for="take-home-'+i+'">Your test results or commit link</label><textarea id="take-home-'+i+'">'+esc(s.takeHome[i]||'')+'</textarea><div class="row wrap">'+btn('Save evidence','saveTakeHome('+i+')')+btn('Review related topic','setDay('+x.topic+')')+'</div></details>').join('')+'</div>';
+  return originalAssessment()+competencyPanel()+reviewPanel()+'<div class="panel section"><h2>Independent practice challenges</h2>'+takeHomes.map((x,i)=>'<details><summary>'+esc(x.title)+' · '+x.time+' min</summary><p>'+esc(x.brief)+'</p><ul>'+x.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul><label for="take-home-'+i+'">Your test results or commit link</label><textarea id="take-home-'+i+'">'+esc(s.takeHome[i]||'')+'</textarea><div class="row wrap">'+btn('Save evidence','saveTakeHome('+i+')')+btn('Review related topic','setDay('+x.topic+')')+'</div></details>').join('')+'</div>';
 }
 function interview(){
   const cats=[...new Set(interviews.map(x=>x[0]))],q=interviews[interviewIndex],v=s.interview[interviewIndex]||{},ids=interviews.map((x,i)=>i).filter(i=>!queryCategory||interviews[i][0]===queryCategory);
