@@ -20,7 +20,7 @@ No backend, database, environment variables, or paid hosting is required for the
 python -m http.server 8000 --directory website
 ```
 
-Open http://localhost:8000. Browser Python uses Pyodide from a CDN; use local Python for advanced or offline exercises. Progress is saved in browser-local IndexedDB, with migration from localStorage and a localStorage fallback. Export backups regularly; browser data can be lost. GitHub activity in the academy is currently manually logged rather than automatically verified. No Neon database is connected yet.
+Open http://localhost:8000. Browser Python uses Pyodide from a CDN; use local Python for advanced or offline exercises. Progress is saved in browser-local IndexedDB, with migration from localStorage and a localStorage fallback. Export backups regularly; browser data can be lost. No Neon database is connected yet.
 
 
 See [CURRICULUM.md](CURRICULUM.md) for research and design decisions. The enhanced academy includes 296 assignment choices, 89 beginner browser exercises with 222 reference tests, and 23 code-linked math drills. Advanced local work requires independently reported evidence.
@@ -49,5 +49,5 @@ This test checks content coverage, reference solutions using installed Python, g
 
 ### Study days and themes
 - The curriculum topic number is independent of the study-day count. A local calendar date is recorded on a study action (e.g. reviewing a concept, answering a quiz, writing code or saving exercise evidence). Browsing, switching themes, and skipped calendar dates do not add days.
-- GitHub exports use the recorded study-day number and the selected topic within that day, for example `practice/day-001/topic-002/`. Previous topic-based commit logs are retained separately. Older progress does not have reliable activity dates, so study days start recording with this update instead of inventing past dates.
+- Download exercises directly from the practice screen. GitHub submission tracking is no longer part of the academy; existing records remain in progress backups for compatibility.
 - Toggle between the neutral-earth light theme and ash-charcoal dark theme using the header button. The preference and study history are saved with the existing browser-local progress.

@@ -18,25 +18,23 @@ for(let i=1;i<=90;i++){
  evaluate('s.day='+i+';visualInput=null;visualStep=0;');
  for(const view of ['lessonLearn()','lessonVisual()','lessonQuiz()','originalPractice()','topicNav()'])assert(evaluate(view).length>150,view+' day '+i);
 }
-for(const view of ['overview()','curriculum()','assessment()','interview()','github()','dsa()'])assert(evaluate(view).length>150);
+for(const view of ['overview()','curriculum()','assessment()','interview()','dsa()'])assert(evaluate(view).length>150);
 assert.equal(evaluate('s.day=1;topicPercent(1)'),0);
 assert.equal(evaluate('s.passed["1:4"]=true;topicPercent(1)'),0);
 assert.equal(evaluate('s.answers[1]="x";s.passed["1"]=true;s.passed["1:2"]=true;s.passed["1:3"]=true;topicPercent(1)'),100);
-console.log('PASS: '+qcount+' quiz questions; '+drills.length+' new drills / '+ntests+' Python assertions; 90 topics × 5 views; 24 visual models across all inputs; bonus progress isolated; 6 navigation views.');
+console.log('PASS: '+qcount+' quiz questions; '+drills.length+' new drills / '+ntests+' Python assertions; 90 topics × 5 views; 24 visual models across all inputs; bonus progress isolated; 5 top-level study sections and interview practice.');
 // Study dates must not be derived from the current topic or elapsed days.
-assert.equal(evaluate('s.studyDays=[];s.studyLogs={};s.day=2;studyCount()'),0);
-assert.equal(evaluate('currentSubmissionDay()'),1);
-assert.equal(evaluate('currentSubmissionTopic()'),1);
-assert.equal(evaluate('studyPath()'),'practice/day-001/topic-001');
-assert.equal(evaluate('studyCalendar().includes("cell done")'),false);
+assert.equal(evaluate('s.studyDays=[];s.day=2;studyCount()'),0);
+assert.equal(evaluate('navs.length'),5);
+assert.equal(evaluate('navs.some(n=>n[0]==="GitHub workflow")'),false);
+assert.equal(evaluate('overview().includes("GitHub commits")'),false);
+assert.equal(evaluate('originalPractice().includes("GitHub workflow")'),false);
+assert.equal(evaluate('originalPractice().includes("Download .py")'),true);
 assert.equal(evaluate('recordStudy(s,"quiz",2,"2026-12-19")'),1);
 assert.equal(evaluate('recordStudy(s,"coding",3,"2026-12-19")'),1);
-assert.equal(evaluate('s.day=20;currentSubmissionDay()'),1);
-assert.equal(evaluate('currentSubmissionTopic()'),3);
+assert.equal(evaluate('s.day=20;studyCount()'),1);
 assert.equal(evaluate('recordStudy(s,"concept review",5,"2026-12-23")'),2);
 assert.equal(evaluate('studyCount()'),2);
-assert.equal(evaluate('studyPath()'),'practice/day-002/topic-005');
-assert.equal(evaluate('submissionDay=1;submissionTopic=2;studyPath()'),'practice/day-001/topic-002');
 assert.equal(evaluate('recordStudy(s,"review",5,"2026-12-23")'),2);
 assert.equal(evaluate('validStudyDays(s.studyDays)'),true);
 assert.equal(evaluate('validStudyDays([{date:"2026-12-19",topics:[91],actions:["quiz"]}])'),false);
@@ -44,7 +42,7 @@ assert.equal(evaluate('advancedTips.length'),69);
 assert.equal(evaluate('s.day=1;practice().includes("Core progress: 25%")'),false);
 assert(evaluate('s.day=22;lessonLearn().includes("Learning tip")'));
 assert(evaluate('originalPractice().includes("Implementation tip")'));
-console.log("PASS: study-day accounting, no activity on navigation, same-day deduplication, skipped dates, independent GitHub export, advanced tips and simplified copy.");
+console.log("PASS: study-day accounting, no activity on navigation, same-day deduplication, skipped dates, five learning sections, no GitHub workflow, Python downloads retained, advanced tips and simplified copy.");
 
 
  // Execute the actual embedded Python grading loop using CPython.
