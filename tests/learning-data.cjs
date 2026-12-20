@@ -16,7 +16,7 @@ const drills=[...data.bonus,...data.debug];let ntests=0;
 for(const d of drills){const source=d.signature.endsWith(':')?d.solution:'def '+d.signature+':\n    '+d.solution;const payload=JSON.stringify(d.tests);const result=cp.spawnSync('python',['-c',source+'\nimport json\nfor expr,expected in json.loads('+JSON.stringify(payload)+'):\n    actual=eval(expr)\n    assert actual==expected, (expr,actual,expected)'],{encoding:'utf8'});assert.equal(result.status,0,d.title+' '+result.stderr);ntests+=d.tests.length;}
 for(let i=1;i<=90;i++){
  evaluate('s.day='+i+';visualInput=null;visualStep=0;');
- for(const view of ['lessonLearn()','lessonVisual()','lessonQuiz()','originalPractice()','topicNav()'])assert(evaluate(view).length>150,view+' day '+i);
+ for(const view of ['lessonLearn()','lessonRecall()','lessonVisual()','lessonQuiz()','originalPractice()','topicNav()'])assert(evaluate(view).length>150,view+' day '+i);
 }
 for(const view of ['overview()','curriculum()','assessment()','interview()','dsa()'])assert(evaluate(view).length>150);
 assert.equal(evaluate('s.day=1;topicPercent(1)'),0);
@@ -90,3 +90,14 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
    assert(count<d.tests.length,'Broken starter passes all tests: '+d.title);
  }
  console.log('PASS: '+data.debug.length+' debugging starters rejected.');
+
+ // Retrieval spacing and failed coding prioritization.
+ const now=1000000000;
+ assert.equal(evaluate('scheduleRecall({}, "remembered", '+now+').due'),now+86400000);
+ assert.equal(evaluate('scheduleRecall({stage:0,due:'+now+',rating:"missed"}, "remembered", '+now+').stage'),0);
+ assert.equal(evaluate('scheduleRecall({stage:0,due:'+now+',rating:"remembered"}, "remembered", '+now+').due'),now+3*86400000);
+ assert.equal(evaluate('scheduleRecall({stage:2,due:'+(now+1000)+'}, "remembered", '+now+').due'),now+1000);
+ assert.equal(evaluate('scheduleRecall({stage:3,due:'+now+'}, "missed", '+now+').due'),now);
+ assert.equal(evaluate('s.recall={"1:0":{rating:"missed",due:0},"2:0":{rating:"remembered",due:9999999999999}};s.practiceHistory={"2":{status:"failed",at:1}};revisionItems(100).map(x=>x.kind).join(",")'),"recall,coding");
+ assert(evaluate('dailyRevisionPanel().includes("Daily revision")'));
+ console.log("PASS: free recall scheduling, early clicks do not postpone review, failed coding is prioritized.");

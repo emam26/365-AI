@@ -1,7 +1,7 @@
 // Learning UI. Works with the original app state and storage; no account required.
 function chooseLessonTab(tab){
   if(worker){worker.terminate();worker=null;clearTimeout(timer)}
-  s.lessonTab=tab;save();render();
+  revealedRecall=null;s.lessonTab=tab;save();render();
 }
 function topicNav(){
   const p=phases[phaseFor(s.day)];
@@ -22,9 +22,9 @@ function markConcept(i,checked){(s.conceptRead[s.day]??={})[i]=checked;if(checke
 function selectConcept(i){s.conceptChoice[s.day]=i;save();render()}
 function lessonLearn(){
   const notes=topicNotes[s.day-1],i=Math.max(0,Math.min(notes.length-1,Number(s.conceptChoice[s.day]||0))),[title,explain,example]=notes[i],c=coreLessons[s.day-1];
-  return '<div class="panel"><div class="row wrap"><h2>Learn the concept</h2><small>Concept '+(i+1)+' of '+notes.length+' · '+notes.filter((_,j)=>s.conceptRead[s.day]?.[j]).length+' reviewed</small></div><div class="concept-buttons">'+notes.map((n,j)=>'<button class="'+(j===i?'selected':'')+'" aria-pressed="'+(j===i)+'" onclick="selectConcept('+j+')">'+esc(n[0])+(s.conceptRead[s.day]?.[j]?' ✓':'')+'</button>').join('')+'</div><article class="concept-item"><h3>'+esc(title)+'</h3><p>'+esc(explain)+'</p><div class="example"><b>Everyday example</b><p>'+esc(example)+'</p></div></article><label class="check"><input type="checkbox" '+(s.conceptRead[s.day]?.[i]?'checked':'')+' onchange="markConcept('+i+',this.checked)">I can explain this concept in my own words.</label><div class="row wrap"><button onclick="selectConcept('+Math.max(0,i-1)+')" '+(i===0?'disabled':'')+'>Previous concept</button><button class="primary" onclick="'+(i===notes.length-1?"chooseLessonTab(\'Visualize\')":"selectConcept("+(i+1)+")")+'">'+(i===notes.length-1?'Explore example':'Next concept')+'</button></div></div>'+
+  return '<div class="panel"><div class="row wrap"><h2>Learn the concept</h2><small>Concept '+(i+1)+' of '+notes.length+' · '+notes.filter((_,j)=>s.conceptRead[s.day]?.[j]).length+' reviewed</small></div><div class="concept-buttons">'+notes.map((n,j)=>'<button class="'+(j===i?'selected':'')+'" aria-pressed="'+(j===i)+'" onclick="selectConcept('+j+')">'+esc(n[0])+(s.conceptRead[s.day]?.[j]?' ✓':'')+'</button>').join('')+'</div><article class="concept-item"><h3>'+esc(title)+'</h3><p>'+esc(explain)+'</p><div class="example"><b>Everyday example</b><p>'+esc(example)+'</p></div></article><label class="check"><input type="checkbox" '+(s.conceptRead[s.day]?.[i]?'checked':'')+' onchange="markConcept('+i+',this.checked)">I can explain this concept in my own words.</label><div class="row wrap"><button onclick="selectConcept('+Math.max(0,i-1)+')" '+(i===0?'disabled':'')+'>Previous concept</button><button class="primary" onclick="'+(i===notes.length-1?"chooseLessonTab(\'Recall\')":"selectConcept("+(i+1)+")")+'">'+(i===notes.length-1?'Recall without notes':'Next concept')+'</button></div></div>'+
   (c?'<div class="panel section"><h2>Worked code example</h2><pre>'+esc(c[1])+'</pre><p><b>Predict:</b> '+esc(c[2])+'</p><details><summary>Common mistake</summary>'+esc(c[3])+'</details></div>':advancedTip(s.day)?'<details class="panel section"><summary>Learning tip</summary><p>'+esc(advancedTip(s.day))+'</p></details>':'')+
-  '<div class="panel section"><h2>Reference sheet</h2><dl class="reference-list">'+notes.map(([t,e,x])=>'<dt>'+esc(t)+'</dt><dd>'+esc(e)+' <span class="muted">'+esc(x)+'</span></dd>').join('')+'</dl>'+btn('Download reference sheet','downloadReference()')+resourceLinks(day())+'</div>'+mathCard(day());
+  '<details class="panel section"><summary>Reference sheet (after recall)</summary><dl class="reference-list">'+notes.map(([t,e,x])=>'<dt>'+esc(t)+'</dt><dd>'+esc(e)+' <span class="muted">'+esc(x)+'</span></dd>').join('')+'</dl>'+btn('Download reference sheet','downloadReference()')+resourceLinks(day())+'</details>'+mathCard(day());
 }
 function downloadReference(){download('topic-'+s.day+'-reference.md','# '+day().title+'\n\n'+topicNotes[s.day-1].map(([t,e,x])=>'## '+t+'\n'+e+'\nExample: '+x).join('\n\n'))}
 function visualValue(){const m=visualModels[s.day];return visualInput===null?m.value:visualInput}
@@ -45,8 +45,8 @@ function quizKey(d,i){return d+':'+i}
 function answerQuiz(i,choice){
   const q=topicQuizzes[s.day][i],k=quizKey(s.day,i),prev=s.quiz[k]||{},correct=choice===q[2];
   noteStudy("quiz attempt");s.quiz[k]={choice,correct,attempts:(prev.attempts||0)+1};
-  const old=s.review[k]||{},due=Number(old.due)<=Date.now(),stage=correct?(prev.correct&&due?Math.min(3,(old.stage||0)+1):0):0;
-  s.review[k]={stage,due:Date.now()+(correct?[1,3,7,21][stage]*86400000:0)};save();render();
+  const old=s.review[k]||{};
+  s.review[k]=scheduleRecall({...old,rating:prev.correct===false?'missed':prev.correct?'remembered':undefined},correct?'remembered':'missed',Date.now());save();render();
 }
 function reviewDue(){return Object.entries(s.review).filter(([k,v])=>Number(v.due)<=Date.now()&&topicQuizzes[Number(k.split(':')[0])]?.[Number(k.split(':')[1])])}
 function knowledgeCheck(){return '<div class="panel section"><h2>Explain it yourself</h2><p>'+esc(day().question)+'</p><textarea id="qanswer" placeholder="Answer independently first..." oninput="s.answers[s.day]=this.value;if(this.value.trim())noteStudy(\'knowledge answer\');save();refreshProgress()">'+esc(s.answers[s.day]||'')+'</textarea><details><summary>Reference explanation</summary>'+esc(day().answer)+'</details></div>'}
@@ -66,9 +66,9 @@ function practiceContent(){
   const full=originalPractice(),start=full.indexOf('<h2 class="section exercise-heading">');return full.slice(start);
 }
 function practice(){
-  const tabs=['Learn','Visualize','Practice','Quiz'],active=tabs.includes(s.lessonTab)?s.lessonTab:'Learn';
+  const tabs=['Learn','Visualize','Practice','Recall','Quiz'],active=tabs.includes(s.lessonTab)?s.lessonTab:'Learn';
   return heading(esc(day().title),phases[phaseFor(s.day)].title+' · Topic '+s.day+' of 90','<div class="row"><button onclick="setDay('+(s.day-1)+')" '+(s.day===1?'disabled':'')+'>Previous</button><button onclick="setDay('+(s.day+1)+')" '+(s.day===90?'disabled':'')+'>Next</button></div>')+
-  '<div class="panel topic-progress">'+progressLabel()+'</div><div class="lesson-layout">'+topicNav()+'<div class="lesson-main"><div class="lesson-tabs" aria-label="Lesson mode">'+tabs.map(t=>'<button aria-pressed="'+(t===active)+'" class="'+(t===active?'selected':'')+'" onclick="chooseLessonTab(\''+t+'\')">'+t+'</button>').join('')+'</div>'+({Learn:lessonLearn,Visualize:lessonVisual,Practice:practiceContent,Quiz:lessonQuiz}[active])()+'</div></div>';
+  '<div class="panel topic-progress">'+progressLabel()+'</div><div class="lesson-layout">'+topicNav()+'<div class="lesson-main"><div class="lesson-tabs" aria-label="Lesson mode">'+tabs.map(t=>'<button aria-pressed="'+(t===active)+'" class="'+(t===active?'selected':'')+'" onclick="chooseLessonTab(\''+t+'\')">'+t+'</button>').join('')+'</div>'+({Learn:lessonLearn,Visualize:lessonVisual,Practice:practiceContent,Recall:lessonRecall,Quiz:lessonQuiz}[active])()+'</div></div>';
 }
 function saveTakeHome(i){const v=$('take-home-'+i).value.trim();s.takeHome[i]=v;if(v)noteStudy("assessment");save();toast('Assessment evidence saved locally.')}
 function competencyPanel(){
@@ -81,10 +81,10 @@ function competencyPanel(){
   });
   const priorities=rows.filter(x=>x.wrong||x.due).sort((a,b)=>b.wrong-a.wrong||b.due-a.due||a.day-b.day);
   const attempted=rows.reduce((n,x)=>n+x.attempted,0),total=rows.reduce((n,x)=>n+x.total,0);
-  return '<div class="panel section"><h2>Targeted revision</h2><p>'+attempted+' / '+total+' quiz questions attempted. Quiz results are evidence of recall, not proof of coding mastery.</p>'+(priorities.length?priorities.map(x=>'<div class="line row wrap"><div><b>Day '+x.day+' · '+esc(x.title)+'</b><br><small>'+x.wrong+' currently incorrect · '+x.due+' due for review</small></div>'+btn('Review topic','setDay('+x.day+');chooseLessonTab("Learn")')+'</div>').join(''):'<p>No incorrect or due answers recorded. Unattempted questions are not assessed.</p>')+'</div>';
+  return '<div class="panel section"><h2>Targeted revision</h2><p>'+attempted+' / '+total+' quiz questions attempted. Quiz results are evidence of recall, not proof of coding mastery.</p>'+(priorities.length?priorities.map(x=>'<div class="line row wrap"><div><b>Day '+x.day+' · '+esc(x.title)+'</b><br><small>'+x.wrong+' currently incorrect · '+x.due+' due for review</small></div>'+btn('Review topic','setDay('+x.day+')')+'</div>').join(''):'<p>No incorrect or due answers recorded. Unattempted questions are not assessed.</p>')+'</div>';
 }
 function assessment(){
-  return originalAssessment()+competencyPanel()+reviewPanel()+'<div class="panel section"><h2>Independent practice challenges</h2>'+takeHomes.map((x,i)=>'<details><summary>'+esc(x.title)+' · '+x.time+' min</summary><p>'+esc(x.brief)+'</p><ul>'+x.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul><label for="take-home-'+i+'">Your test results or implementation evidence</label><textarea id="take-home-'+i+'">'+esc(s.takeHome[i]||'')+'</textarea><div class="row wrap">'+btn('Save evidence','saveTakeHome('+i+')')+btn('Review related topic','setDay('+x.topic+')')+'</div></details>').join('')+'</div>';
+  return originalAssessment()+competencyPanel()+dailyRevisionPanel()+'<div class="panel section"><h2>Independent practice challenges</h2>'+takeHomes.map((x,i)=>'<details><summary>'+esc(x.title)+' · '+x.time+' min</summary><p>'+esc(x.brief)+'</p><ul>'+x.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul><label for="take-home-'+i+'">Your test results or implementation evidence</label><textarea id="take-home-'+i+'">'+esc(s.takeHome[i]||'')+'</textarea><div class="row wrap">'+btn('Save evidence','saveTakeHome('+i+')')+btn('Review related topic','setDay('+x.topic+')')+'</div></details>').join('')+'</div>';
 }
 function interview(){
   const cats=[...new Set(interviews.map(x=>x[0]))],q=interviews[interviewIndex],v=s.interview[interviewIndex]||{},ids=interviews.map((x,i)=>i).filter(i=>!queryCategory||interviews[i][0]===queryCategory);
@@ -92,7 +92,7 @@ function interview(){
 }
 function filterInterviews(cat){queryCategory=cat;interviewIndex=interviews.findIndex(x=>!cat||x[0]===cat);render()}
 function moveInterview(delta){const ids=interviews.map((x,i)=>i).filter(i=>!queryCategory||interviews[i][0]===queryCategory);interviewIndex=ids[Math.max(0,Math.min(ids.length-1,ids.indexOf(interviewIndex)+delta))];render()}
-function overview(){return originalOverview()+reviewPanel()}
+function overview(){return originalOverview()+dailyRevisionPanel()}
 function indentEditor(){const e=$('editor');if(!e)return;e.setRangeText('    ',e.selectionStart,e.selectionEnd,'end');e.dispatchEvent(new Event('input',{bubbles:true}));e.focus()}
 
 // Topic-specific guidance for advanced lessons and local exercises.
@@ -168,3 +168,46 @@ const advancedTips=[
   "Use unseen tasks and record reproducible results. Identify weaknesses rather than treating completion as mastery."
 ];
 function advancedTip(d){return advancedTips[d-22]||""}
+
+// Retrieval practice: earlier successful answers are not postponed by repeated clicks.
+const reviewIntervals=[1,3,7,14,30].map(d=>d*86400000);
+function scheduleRecall(old,rating,now){
+  const hasDue=Number.isFinite(old?.due),stage=Math.max(0,Math.min(reviewIntervals.length-1,Number.isInteger(old?.stage)?old.stage:0));
+  if(rating==='missed')return {stage:0,due:now};
+  if(rating==='partial')return {stage:0,due:now+reviewIntervals[0]};
+  if(hasDue&&old.due>now)return {stage,due:old.due};
+  const next=hasDue&&old.due<=now&&old.rating!=='missed'&&old.rating!=='partial'?Math.min(stage+1,reviewIntervals.length-1):0;
+  return {stage:next,due:now+reviewIntervals[next]};
+}
+function validRecallKey(k){const [d,i]=k.split(':').map(Number);return Number.isInteger(d)&&Number.isInteger(i)&&i>=0&&!!topicNotes[d-1]?.[i]}
+function recallKey(){return s.day+':'+Math.max(0,Math.min(topicNotes[s.day-1].length-1,Number(s.conceptChoice[s.day]||0)))}
+let revealedRecall=null;
+function recallDraft(value){const k=recallKey();s.recall[k]={...(s.recall[k]||{}),draft:value};revealedRecall=null;const b=$('recall-reveal');if(b)b.disabled=!value.trim();save()}
+function revealRecall(){if(!String(s.recall[recallKey()]?.draft||'').trim())return;revealedRecall=recallKey();render()}
+function rateRecall(rating){
+  const k=recallKey(),record=s.recall[k]||{};
+  if(revealedRecall!==k||!['missed','partial','remembered'].includes(rating)||!String(record.draft||'').trim())return;
+  s.recall[k]={...scheduleRecall(record,rating,Date.now()),rating,attempts:(record.attempts||0)+1,lastAnswer:record.draft,draft:''};
+  revealedRecall=null;noteStudy('free recall');save();render();
+}
+function pickRecall(i){revealedRecall=null;selectConcept(i)}
+function openRecall(k){if(!validRecallKey(k))return;const [d,i]=k.split(':').map(Number);setDay(d);s.conceptChoice[d]=i;revealedRecall=null;chooseLessonTab('Recall')}
+function lessonRecall(){
+  const notes=topicNotes[s.day-1],k=recallKey(),i=Number(k.split(':')[1]),[term,explanation,example]=notes[i],r=s.recall[k]||{},shown=revealedRecall===k;
+  return '<section class="panel"><div class="row wrap"><h2>Recall without notes</h2><small>Concept '+(i+1)+' of '+notes.length+'</small></div><p>From memory, explain what this means, when you would use it, and give or trace an example. Then compare with the reference.</p><h3>'+esc(term)+'</h3><textarea id="recall-draft" aria-label="Your recall answer" placeholder="Explain the logic in your own words…" oninput="recallDraft(this.value)" '+(shown?'readonly':'')+'>'+esc(r.draft||'')+'</textarea><button id="recall-reveal" onclick="revealRecall()" '+(!String(r.draft||'').trim()||shown?'disabled':'')+'>Compare with reference</button>'+
+    (shown?'<div class="example section"><h3>Reference</h3><p>'+esc(explanation)+'</p><p><b>Example:</b> '+esc(example)+'</p><p>Rate your recall honestly. A rating is self-assessed, not a verified test.</p><div class="row wrap">'+btn('Missed','rateRecall(\'missed\')')+btn('Partly correct','rateRecall(\'partial\')')+btn('Remembered independently','rateRecall(\'remembered\')','primary')+'</div></div>':'')+
+    (r.rating?'<p class="muted">Last self-rating: '+esc(r.rating)+' · '+(r.due<=Date.now()?'Review due':'Next review '+new Date(r.due).toLocaleDateString())+'</p>':'')+
+    '<div class="row wrap section"><button onclick="pickRecall('+Math.max(0,i-1)+')" '+(i===0?'disabled':'')+'>Previous</button><button onclick="pickRecall('+Math.min(notes.length-1,i+1)+')" '+(i===notes.length-1?'disabled':'')+'>Next recall</button>'+btn('Practice this topic','chooseLessonTab(\'Practice\')','primary')+'</div></section>';
+}
+function revisionItems(now=Date.now()){
+  const items=[];
+  for(const [k,v] of Object.entries(s.review||{})){const [d,i]=k.split(':').map(Number),q=topicQuizzes[d]?.[i];if(q&&Number(v.due)<=now)items.push({kind:'quiz',key:k,title:q[0],day:d,due:v.due,priority:s.quiz[k]?.correct?2:0})}
+  for(const [k,v] of Object.entries(s.recall||{})){if(!validRecallKey(k)||!Number.isFinite(v.due)||v.due>now)continue;const [d,i]=k.split(':').map(Number);items.push({kind:'recall',key:k,title:topicNotes[d-1][i][0],day:d,due:v.due,priority:v.rating==='missed'?0:2})}
+  for(const [k,v] of Object.entries(s.practiceHistory||{})){const [d,n=1]=k.split(':').map(Number),x=lessons[d-1]&&exerciseList(lessons[d-1])[n-1];if(x&&v.status==='failed')items.push({kind:'coding',key:k,title:x.title,day:d,due:v.at,priority:1})}
+  return items.sort((a,b)=>a.priority-b.priority||a.due-b.due||a.day-b.day||a.key.localeCompare(b.key));
+}
+function openCodingReview(k){const [d,n=1]=k.split(':').map(Number);if(!lessons[d-1]||!exerciseList(lessons[d-1])[n-1])return;setDay(d);chooseExercise(n-1)}
+function dailyRevisionPanel(){
+  const all=revisionItems(),queue=all.slice(0,6);
+  return '<section class="panel section"><div class="row wrap"><h2>Daily revision</h2><strong>'+all.length+' due</strong></div><p class="muted">Start with missed concepts and failed coding tasks. Answer from memory before reopening notes.</p>'+ (queue.length?queue.map(x=>'<div class="row line wrap"><div><b>'+esc(x.title)+'</b><br><small>'+esc(lessons[x.day-1].title)+' · '+esc(x.kind)+'</small></div>'+btn('Review',({quiz:'openReview',recall:'openRecall',coding:'openCodingReview'}[x.kind])+'(\''+x.key+'\')')+'</div>').join(''):'<p>Nothing due yet. Complete recall, quizzes and coding tests to build your revision queue.</p>')+(all.length>queue.length?'<p class="muted">Showing the first six. Complete these to move through the queue.</p>':'')+'</section>';
+}
