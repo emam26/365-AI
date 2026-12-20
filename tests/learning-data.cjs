@@ -85,3 +85,10 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
  assert.equal(exportRun.status,0,exportRun.stderr);
  assert(exportRun.stdout.includes('All tests passed'));
  console.log('PASS: exported comparison assertions.');
+
+ // Every intentionally broken starter must fail at least one test.
+ for(const d of data.debug){
+   const count=grade(d.starter,d.tests);
+   assert(count<d.tests.length,'Broken starter passes all tests: '+d.title);
+ }
+ console.log('PASS: '+data.debug.length+' debugging starters rejected.');
