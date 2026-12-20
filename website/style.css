@@ -169,3 +169,6 @@ html[data-theme=dark] .lesson-layout .lesson-outline{box-shadow:none}
 .foundation-figure figcaption{padding:15px;background:var(--panel);border-top:1px solid var(--border)}
 @media(max-width:1000px){.foundation-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.foundation-flow{flex-direction:column;padding:12px;gap:6px}.foundation-node{flex:auto;min-height:86px}.foundation-edge{flex:auto;padding:4px;min-height:45px}.foundation-arrow{transform:rotate(90deg)}}
+
+.theory-topic{border-left:3px solid var(--accent)}
+.theory-topic:hover{border-left-color:var(--accent)}

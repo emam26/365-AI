@@ -7,16 +7,25 @@ function topicNav(){
   const p=phases[phaseFor(s.day)];
   return '<aside class="lesson-outline" aria-label="Topic outline"><h3>Course outline</h3>'+phases.map((ph,i)=>'<details '+(i===phaseFor(s.day)?'open':'')+'><summary>'+esc(ph.title)+' <small>'+phasePercent(i)+'%</small></summary><div class="outline-list">'+lessons.filter(x=>phaseFor(x.day)===i).map(x=>'<button class="'+(x.day===s.day?'current':'')+'" onclick="setDay('+x.day+')" '+(x.day===s.day?'aria-current="page"':'')+'><span>'+esc(x.title)+'</span><small>'+topicPercent(x.day)+'%</small></button>').join('')+'</div></details>').join('')+'</aside>';
 }
-function curriculum(){
-  const q=topicSearch.trim().toLowerCase(),results=lessons.filter(d=>q?(d.title+' '+d.concept+' '+topicNotes[d.day-1].map(x=>x[0]).join(' ')).toLowerCase().includes(q):phaseFor(d.day)===phaseFilter);
-  return heading("Curriculum","",'<div class="curriculum-total"><strong>'+totalPercent()+'%</strong><small>Progress</small></div>')+
-  '<div class="panel"><label for="topic-search">Find a topic or concept</label><div class="row wrap"><input id="topic-search" type="search" placeholder="e.g. dictionaries, SQL, embeddings" value="'+esc(topicSearch)+'" oninput="searchTopics(this.value)"><button onclick="searchTopics(\'\')">Clear</button></div><div id="curriculum-results">'+curriculumResults(results,q)+'</div></div>';
+function curriculumMatches(q){
+ const core=lessons.filter(d=>q?(d.title+' '+d.concept+' '+topicNotes[d.day-1].map(x=>x[0]).join(' ')).toLowerCase().includes(q):!foundationOnly&&phaseFor(d.day)===phaseFilter);
+ const theory=foundations.filter(x=>q?(x.title+' '+x.group+' '+x.summary+' '+x.concept+' '+x.frames.map(f=>f.title).join(' ')).toLowerCase().includes(q):foundationOnly||phaseFor(x.topic)===phaseFilter);
+ return {core,theory};
 }
+function curriculum(){
+ if(foundationDetail)return foundationPage();
+ const q=topicSearch.trim().toLowerCase(),results=curriculumMatches(q);
+ return heading("Curriculum","Coding topics and visual theory",'<div class="curriculum-total"><strong>'+totalPercent()+'%</strong><small>Core curriculum progress</small></div>')+
+ '<div class="panel"><label for="topic-search">Find a topic or concept</label><div class="row wrap"><input id="topic-search" type="search" placeholder="e.g. dictionaries, SQL, indexes, architecture" value="'+esc(topicSearch)+'" oninput="searchTopics(this.value)"><button onclick="searchTopics(\'\')">Clear</button></div><div id="curriculum-results">'+curriculumResults(results,q)+'</div></div>';
+}
+function chooseCurriculumPhase(i){foundationOnly=false;phaseFilter=i;topicSearch='';render()}
+function chooseFoundationFilter(){foundationOnly=true;topicSearch='';render()}
 function curriculumResults(results,q){
-  return '<div class="tabs">'+phases.map((p,i)=>btn(esc(p.title)+' · '+phasePercent(i)+'%',"phaseFilter="+i+";topicSearch=\'\';render()",!q&&phaseFilter===i?"selected":"")).join("")+'</div><div class="row wrap"><h2>'+esc(q?'Search results':phases[phaseFilter].title)+'</h2><small>'+results.length+' topics</small></div><div class="daylist">'+results.map(d=>'<button class="daybtn" onclick="setDay('+d.day+')"><div class="row"><span>Topic '+d.day+'</span><strong>'+topicPercent(d.day)+'%</strong></div><b>'+esc(d.title)+'</b><small>'+esc(topicNotes[d.day-1].map(x=>x[0]).join(' · '))+'</small>'+bar(topicPercent(d.day),100)+'</button>').join('')+(results.length?'':'<p>No topics match. Try a broader term.</p>')+'</div>';
+ const cards=[...results.core.map(d=>({topic:d.day,kind:0,html:'<button class="daybtn" data-topic-kind="coding" onclick="setDay('+d.day+')"><div class="row"><span>Topic '+d.day+' · Coding</span><strong>'+topicPercent(d.day)+'%</strong></div><b>'+esc(d.title)+'</b><small>'+esc(topicNotes[d.day-1].map(x=>x[0]).join(' · '))+'</small>'+bar(topicPercent(d.day),100)+'</button>'})),...results.theory.map(x=>({topic:x.topic,kind:1,html:'<button class="daybtn theory-topic" data-topic-kind="theory" onclick="openFoundation(\''+x.id+'\')"><div class="row wrap"><span>Visual theory · '+esc(x.group)+'</span><small>'+(s.foundationStudy[x.id]?.correct?'Recall correct':s.foundationStudy[x.id]?'Review needed':'4 diagrams')+'</small></div><b>'+esc(x.title)+'</b><small>'+esc(x.summary)+'</small></button>'}))].sort((a,b)=>a.topic-b.topic||a.kind-b.kind);
+ return '<div class="tabs">'+phases.map((ph,i)=>btn(esc(ph.title)+' · '+phasePercent(i)+'%',"chooseCurriculumPhase("+i+")",!q&&!foundationOnly&&phaseFilter===i?"selected":"")).join("")+btn("Visual theory ("+foundations.length+")","chooseFoundationFilter()",!q&&foundationOnly?"selected":"")+'</div><div class="row wrap"><h2>'+esc(q?'Search results':foundationOnly?'Visual theory':phases[phaseFilter].title)+'</h2><small>'+results.core.length+' coding · '+results.theory.length+' theory</small></div><div class="daylist">'+cards.map(x=>x.html).join('')+(cards.length?'':'<p>No topics match. Try a broader term.</p>')+'</div>';
 }
 function searchTopics(value){
-  topicSearch=value;const q=value.trim().toLowerCase();const results=lessons.filter(d=>q?(d.title+' '+d.concept+' '+topicNotes[d.day-1].map(x=>x[0]).join(' ')).toLowerCase().includes(q):phaseFor(d.day)===phaseFilter);$('curriculum-results').innerHTML=curriculumResults(results,q);if($('topic-search').value!==value)$('topic-search').value=value;
+ topicSearch=value;const q=value.trim().toLowerCase();$('curriculum-results').innerHTML=curriculumResults(curriculumMatches(q),q);if($('topic-search').value!==value)$('topic-search').value=value;
 }
 function markConcept(i,checked){(s.conceptRead[s.day]??={})[i]=checked;if(checked)noteStudy("concept review");save();render()}
 function selectConcept(i){s.conceptChoice[s.day]=i;save();render()}

@@ -22,10 +22,10 @@ for(const view of ['overview()','curriculum()','assessment()','interview()','dsa
 assert.equal(evaluate('s.day=1;topicPercent(1)'),0);
 assert.equal(evaluate('s.passed["1:4"]=true;topicPercent(1)'),0);
 assert.equal(evaluate('s.answers[1]="x";s.passed["1"]=true;s.passed["1:2"]=true;s.passed["1:3"]=true;topicPercent(1)'),100);
-console.log('PASS: '+qcount+' quiz questions; '+drills.length+' new drills / '+ntests+' Python assertions; 90 topics × 5 views; 24 visual models across all inputs; bonus progress isolated; 6 top-level study sections and interview practice.');
+console.log('PASS: '+qcount+' quiz questions; '+drills.length+' new drills / '+ntests+' Python assertions; 90 topics × 5 views; 24 visual models across all inputs; bonus progress isolated; 5 top-level study sections and interview practice.');
 // Study dates must not be derived from the current topic or elapsed days.
 assert.equal(evaluate('s.studyDays=[];s.day=2;studyCount()'),0);
-assert.equal(evaluate('navs.length'),6);
+assert.equal(evaluate('navs.length'),5);
 assert.equal(evaluate('navs.some(n=>n[0]==="GitHub workflow")'),false);
 assert.equal(evaluate('overview().includes("GitHub commits")'),false);
 assert.equal(evaluate('originalPractice().includes("GitHub workflow")'),false);
@@ -42,7 +42,7 @@ assert.equal(evaluate('advancedTips.length'),69);
 assert.equal(evaluate('s.day=1;practice().includes("Core progress: 25%")'),false);
 assert(evaluate('s.day=22;lessonLearn().includes("Learning tip")'));
 assert(evaluate('originalPractice().includes("Implementation tip")'));
-console.log("PASS: study-day accounting, no activity on navigation, same-day deduplication, skipped dates, six learning sections, no GitHub workflow, Python downloads retained, advanced tips and simplified copy.");
+console.log("PASS: study-day accounting, no activity on navigation, same-day deduplication, skipped dates, five learning sections, no GitHub workflow, Python downloads retained, advanced tips and simplified copy.");
 
 
  // Execute the actual embedded Python grading loop using CPython.
@@ -127,3 +127,12 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
  assert(evaluate('revisionItems(1).some(x=>x.kind==="foundation"&&x.key==="db-model")'));
  assert(evaluate('foundationLinks(27).includes("B-tree indexes")'));
  console.log("PASS: 26 visual foundations, 104 diagram states, recall questions, revision and curriculum links.");
+
+ assert.equal(evaluate('navs.some(x=>x[0]==="Foundations")'),false);
+ assert(evaluate('foundations.every(x=>x.concept.length>100&&x.example.length>80&&x.pitfall.length>60&&x.prompt&&x.answer)'));
+ assert(evaluate('curriculumMatches("relational model").theory.some(x=>x.id==="db-model")'));
+ assert(evaluate('curriculumMatches("binary search").core.length>0'));
+ assert(evaluate('phaseFilter=1;foundationOnly=false;curriculumMatches("").theory.some(x=>x.id==="db-model")'));
+ assert(evaluate('foundationOnly=true;curriculumMatches("").theory.length===26&&curriculumMatches("").core.length===0'));
+ assert(evaluate('foundationId="indexes";foundationDetail=true;curriculum().includes("Understand the logic")&&curriculum().includes("Worked example")&&curriculum().includes("Back to topics")'));
+ console.log("PASS: visual theory merged into Topics, integrated phase/search filtering, expanded 26 explanations.");
