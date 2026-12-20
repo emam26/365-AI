@@ -58,3 +58,7 @@ This test checks content coverage, reference solutions using installed Python, g
 - Daily revision combines missed quiz/recall items and coding test failures. Independent mode hides hints and shows a single example, but all local tests still run; it is not a protected exam.
 - 13 weekly executable transfer challenges and 6 integrated local labs are available in Assessments. Labs supply starter code, acceptance tests and a local run guide. Test output is self-reported; no claim of production readiness.
 - To validate the six lab reference implementations: `python -m pip install fastapi==0.115.12 httpx==0.28.1 scikit-learn==1.6.1` then `node tests/labs.cjs`.
+
+## Visual foundations
+
+26 supplemental diagram-first lessons with 104 sequential diagram states cover DBMS, application architecture, system design and AI architecture. Each has an objective recall check, spaced revision and a link to a relevant coding topic. Foundation quiz performance is tracked separately from the core 90-topic curriculum. Diagrams are simplified conceptual examples, not exact descriptions of every database or infrastructure implementation.
