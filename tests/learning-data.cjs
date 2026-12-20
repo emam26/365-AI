@@ -101,3 +101,10 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
  assert.equal(evaluate('s.recall={"1:0":{rating:"missed",due:0},"2:0":{rating:"remembered",due:9999999999999}};s.practiceHistory={"2":{status:"failed",at:1}};revisionItems(100).map(x=>x.kind).join(",")'),"recall,coding");
  assert(evaluate('dailyRevisionPanel().includes("Daily revision")'));
  console.log("PASS: free recall scheduling, early clicks do not postpone review, failed coding is prioritized.");
+
+ assert.equal(evaluate('practiceOutcome(true,true,0,1).independentPass'),true);
+ assert.equal(evaluate('practiceOutcome(true,true,1,1).independentPass'),false);
+ assert.equal(evaluate('practiceOutcome(false,true,0,1).independentPass'),false);
+ assert.equal(evaluate('s.day=1;s.independentMode=true;s.hintUse={};practiceGuidance(selectedExercise(),exerciseKey()).includes("Reveal approach")'),false);
+ assert.equal(evaluate('s.independentMode=false;practiceGuidance(selectedExercise(),exerciseKey()).includes("Reveal approach")'),true);
+ console.log("PASS: progressive hint gating and independent practice evidence.");

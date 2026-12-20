@@ -211,3 +211,15 @@ function dailyRevisionPanel(){
   const all=revisionItems(),queue=all.slice(0,6);
   return '<section class="panel section"><div class="row wrap"><h2>Daily revision</h2><strong>'+all.length+' due</strong></div><p class="muted">Start with missed concepts and failed coding tasks. Answer from memory before reopening notes.</p>'+ (queue.length?queue.map(x=>'<div class="row line wrap"><div><b>'+esc(x.title)+'</b><br><small>'+esc(lessons[x.day-1].title)+' · '+esc(x.kind)+'</small></div>'+btn('Review',({quiz:'openReview',recall:'openRecall',coding:'openCodingReview'}[x.kind])+'(\''+x.key+'\')')+'</div>').join(''):'<p>Nothing due yet. Complete recall, quizzes and coding tests to build your revision queue.</p>')+(all.length>queue.length?'<p class="muted">Showing the first six. Complete these to move through the queue.</p>':'')+'</section>';
 }
+
+// Scaffold fading: one hint at a time, reference only after the approach and trace.
+function hintStage(k){return Math.max(0,Math.min(3,Number(s.hintUse[k])||0))}
+function advanceHint(){const k=exerciseKey();if(s.independentMode)return;s.hintUse[k]=Math.min(3,hintStage(k)+1);save();render()}
+function setIndependentMode(on){if(worker){worker.terminate();worker=null;clearTimeout(timer)}s.independentMode=!!on;save();render()}
+function practiceOutcome(passed,independent,hints,now){return {status:passed?'passed':'failed',at:now,independentPass:!!(passed&&independent&&!Number(hints))}}
+function practiceGuidance(d,k){
+ const stage=hintStage(k),sample=s.independentMode?d.tests.slice(0,1):d.tests,record=s.practiceHistory[k];
+ return '<div class="line"><label class="check"><input id="independent-mode" type="checkbox" '+(s.independentMode?'checked':'')+' onchange="setIndependentMode(this.checked)">Independent challenge mode</label><p class="muted">'+(s.independentMode?'Try unaided. Only the first example is shown; all tests still run. Tests are local, not secret.':'Predict an output, outline the steps, then implement. Reveal hints only if stuck.')+'</p><h3>Expected behavior</h3>'+sample.map(t=>'<pre>'+esc(t[0])+' → '+esc(pyLiteral(t[1]))+'</pre>').join('')+'</div>'+
+ (s.independentMode?'': '<div class="line"><h3>Progressive hints</h3>'+(stage>=1?'<p><b>Approach:</b> '+esc(d.hint)+'</p>':'')+(stage>=2?'<p><b>Trace:</b> Work through this expression by hand. Record the changing values, then consider an empty input, a boundary, or a relevant error case.</p><pre>'+esc(d.tests[0][0])+'</pre>':'')+(stage>=3?'<p><b>Reference:</b> Explain why each line works, then close the notes and rewrite it.</p><pre>'+esc(d.signature.endsWith(':')?d.solution:'def '+d.signature+':\n    '+d.solution)+'</pre>':'')+(stage<3?btn(['Reveal approach','Reveal trace hint','Reveal reference solution'][stage],'advanceHint()'):'')+'</div>')+
+ (record?.independentPass?'<p class="good-text">Browser tests passed in independent mode with no recorded hints. This is not proof of unseen mastery.</p>':'');
+}
