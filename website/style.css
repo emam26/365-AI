@@ -188,3 +188,17 @@ html[data-theme=dark] .lesson-layout .lesson-outline{box-shadow:none}
 .foundation-flow.sketch-flow{background:#f0ecdf;padding:12px;overflow-x:auto}
 .system-sketch{background:#faf7ed;border:1px solid #ded8c6;border-radius:3px;min-width:590px;max-width:990px;margin:0 auto;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",system-ui,sans-serif}
 @media(max-width:600px){.foundation-flow.sketch-flow{padding:8px}.system-sketch{min-width:590px}}
+
+/* System design only: ordered lesson cards and paper reading notes. */
+.system-serial{grid-template-columns:minmax(0,1fr)}
+.system-topic-card{min-height:0;padding:15px 18px}
+.system-card-copy{display:grid;gap:5px}
+.system-card-copy b{font-size:17px;line-height:1.4}
+.system-card-copy p{color:var(--muted);font-weight:400;font-size:14px;line-height:1.5}
+.system-card-copy small{font-size:13px}
+.system-study-meta{font-size:13px;font-weight:600;margin-top:8px}
+.system-figure{background:#faf7ed;border-color:#ded8c6}
+.sketch-guide{background:#faf7ed;color:#263c3b;border-top:1px solid #ddd5c1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:17px 20px 20px;font-size:14px;line-height:1.6}
+.sketch-guide h3{font-size:14px;color:#28765e;margin:0 0 5px;font-weight:700}
+.sketch-guide section+section{border-left:1px solid #ddd5c1;padding-left:16px}
+@media(max-width:600px){.sketch-guide{grid-template-columns:1fr;gap:12px;padding:14px}.sketch-guide section+section{border-left:0;border-top:1px solid #ddd5c1;padding:12px 0 0}}

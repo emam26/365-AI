@@ -102,9 +102,6 @@ function boardNode(x,y,w,h,title,detail='',tone=0){
  const c=boardColors[tone%boardColors.length];
  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8" fill="var(--panel)" stroke="'+c+'" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2-(detail?7:0))+'" text-anchor="middle" dominant-baseline="middle" class="board-label">'+esc(title)+'</text>'+(detail?'<text x="'+(x+w/2)+'" y="'+(y+h/2+14)+'" text-anchor="middle" class="board-note">'+esc(detail)+'</text>':'');
 }
-function boardArrow(x1,y1,x2,y2,tone=0,dashed=false){
- return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+boardColors[tone%4]+'" stroke-width="2" '+(dashed?'stroke-dasharray="5 4" ':'')+'marker-end="url(#board-arrow-'+tone%4+')"/>';
-}
 function boardText(x,y,label,cls='board-note',anchor='middle'){
  return '<text x="'+x+'" y="'+y+'" class="'+cls+'" text-anchor="'+anchor+'">'+esc(label)+'</text>';
 }
@@ -115,51 +112,8 @@ function ringOwner(tokens,key){
  const sorted=[...tokens].sort((a,b)=>a[1]-b[1]);
  return (sorted.find(t=>t[1]>=key)||sorted[0])[0];
 }
-function ringBoard(index){
- const original=[['A',10],['B',40],['C',75]], added=[...original,['D',60]];
- const virtual=[['A',10],['A',43],['A',82],['B',20],['B',51],['B',92],['C',30],['C',62],['C',96],['D',4],['D',38],['D',73]];
- const tokens=(index===1?original:index===2?added:virtual).slice().sort((a,b)=>a[1]-b[1]);
- const pos=(p,r)=>[210+Math.cos(p/100*Math.PI*2-Math.PI/2)*r,155+Math.sin(p/100*Math.PI*2-Math.PI/2)*r];
- let b=boardText(210,17,'Clockwise hash space: 0–99','board-label')+'<circle cx="210" cy="155" r="100" fill="none" stroke="var(--border)" stroke-width="12"/>';
- for(let i=0;i<tokens.length;i++){
-  const [id,end]=tokens[i],start=tokens[(i+tokens.length-1)%tokens.length][1],delta=(end-start+100)%100;
-  const [sx,sy]=pos(start,100),[ex,ey]=pos(end,100),c=boardColors[id.charCodeAt(0)-65];
-  b+='<path d="M '+sx+' '+sy+' A 100 100 0 '+(delta>50?1:0)+' 1 '+ex+' '+ey+'" fill="none" stroke="'+c+'" stroke-width="8"/>';
-  const [tx,ty]=pos(end,100),[lx,ly]=pos(end,index===3?124:128);
-  b+='<circle cx="'+tx+'" cy="'+ty+'" r="5.5" fill="'+c+'" stroke="var(--panel)" stroke-width="1.5"/>'+boardText(lx,ly+4,id+end,'board-label');
- }
- const key=52,[kx,ky]=pos(key,100),[ix,iy]=pos(key,75);
- b+='<line x1="'+ix+'" y1="'+iy+'" x2="'+kx+'" y2="'+ky+'" stroke="var(--text)" stroke-width="2"/><circle cx="'+kx+'" cy="'+ky+'" r="4" fill="var(--text)"/>'+boardText(210,147,'key 52','board-label')+boardText(210,169,'owner: '+ringOwner(tokens,key),'board-label');
- const notes=index===1?['First token clockwise','52 → C75','90 wraps to A10']:index===2?['Insert D60','(40, 60] moves to D','52 → D; 65 stays C']:['Multiple tokens / server','Each color = physical node','Balance improves on average'];
- notes.forEach((t,i)=>{b+=boardText(377,92+i*27,t,i===0?'board-label':'board-note','start')});
- ['A','B','C','D'].slice(0,index===1?3:4).forEach((t,i)=>{b+='<rect x="380" y="'+(187+i*23)+'" width="14" height="14" rx="3" fill="'+boardColors[i]+'"/>'+boardText(404,199+i*23,'Node '+t,'board-note','start')});
- return boardSvg('Hash ring: '+notes.join('. ')+'. Key 52 owner '+ringOwner(tokens,key),b,640,310);
-}
-function fanoutBoard(index){
- const ys=[35,117,199],labels=['Email','Inventory','Analytics'],details=index===3?['retry pending','completed','completed']:['subscription 1','subscription 2','subscription 3'];
- let b=boardText(320,19,['Direct integrations','Publish one event','Independent subscriptions','Independent retry'][index],'board-label');
- if(index===1){
-  b+=boardNode(48,105,180,62,'Checkout','OrderPlaced #42')+boardArrow(228,136,395,136)+boardNode(395,105,190,62,'Orders topic','event #42',1)+boardText(312,124,'publish');
- }else if(index===0){
-  b+=boardNode(36,113,150,64,'Checkout','direct calls');
-  ys.forEach((y,i)=>{b+=boardArrow(186,145,440,y+28,i+1)+boardNode(440,y,160,56,labels[i],'direct endpoint',i+1)});
- }else{
-  b+=boardNode(12,111,120,64,'Checkout','event #42')+boardArrow(132,143,220,143)+boardText(176,130,'publish')+boardNode(220,111,140,64,'Orders topic','event #42',1);
-  ys.forEach((y,i)=>{b+=boardArrow(360,143,475,y+28,i+1,index===3&&i===0)+boardNode(475,y,150,56,labels[i],details[i],i+1)});
-  b+=boardText(320,277,index===2?'One logical copy per matching subscription':'Retry email without replaying successful business effects');
- }
- return boardSvg('Publish-subscribe: '+['direct calls','producer publishes one event','topic fans out to three subscriptions','one subscription retries independently'][index],b);
-}
+// System design uses only its annotated paper illustrations; DSA keeps its own board.
 function foundationGraph(x,index){
  if(x.category==='dsa'&&typeof dsaBoard==='function')return dsaBoard(x,index);
- if(typeof systemSketch==='function'){const sketch=systemSketch(x,index);if(sketch)return sketch}
- if(x.id==='pubsub')return fanoutBoard(index);
- if(x.id==='hash-ring'&&index>0)return ringBoard(index);
- // Branching pipeline for lessons whose frame names explicitly describe fanout.
- if(x.id==='scaling'&&index===2){
-  let b=boardNode(15,114,125,62,'Clients')+boardArrow(140,145,236,145)+boardNode(236,114,154,62,'Load balancer','route requests',1);
-  [37,117,197].forEach((y,i)=>{b+=boardArrow(390,145,474,y+28,i+1)+boardNode(474,y,148,56,'Server '+(i+1),'instance',i+1)});
-  return boardSvg('Clients through load balancer to three server instances',b);
- }
- return '';
+ return typeof systemSketch==='function'?systemSketch(x,index):'';
 }

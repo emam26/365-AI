@@ -118,24 +118,24 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
  assert(evaluate('integratedLabPanel().includes("Permission-filtered TF-IDF retrieval")'));
 
  // Visual foundation modules: data integrity, each diagram, quiz and revision.
- assert.equal(evaluate('foundations.length'),62);
- assert.equal(evaluate('new Set(foundations.map(x=>x.id)).size'),62);
- assert(evaluate('foundations.every(x=>x.frames.length===4&&x.topic>=1&&x.topic<=90&&x.choices.length===3&&Number.isInteger(x.correct)&&x.correct>=0&&x.correct<x.choices.length&&x.why&&x.frames.every(f=>f.flow.length>=3&&f.flow.length%2===1&&f.flow.every(v=>typeof v==="string"&&v.trim())&&f.note))'));
+ assert.equal(evaluate('foundations.length'),67);
+ assert.equal(evaluate('new Set(foundations.map(x=>x.id)).size'),67);
+ assert(evaluate('foundations.every(x=>x.frames.length>=4&&x.topic>=1&&x.topic<=90&&x.choices.length===3&&Number.isInteger(x.correct)&&x.correct>=0&&x.correct<x.choices.length&&x.why&&x.frames.every(f=>f.flow.length>=3&&f.flow.length%2===1&&f.flow.every(v=>typeof v==="string"&&v.trim())&&f.note))'));
  assert(evaluate('foundations.every(x=>x.frames.every((_,i)=>foundationDiagram(x,i).includes("foundation-flow")))'));
  assert(evaluate('foundations.every(x=>{foundationId=x.id;foundationStep=0;return foundationPage().includes(x.title.replaceAll("&","&amp;"))||foundationPage().includes(esc(x.title))})'));
  assert.equal(evaluate('s.foundationStudy={"db-model":{correct:false,due:0}};foundationDue(1)[0].key'),'db-model');
  assert(evaluate('revisionItems(1).some(x=>x.kind==="foundation"&&x.key==="db-model")'));
  assert(evaluate('foundationLinks(27).includes("B-tree indexes")'));
- console.log("PASS: 62 visual foundations, 248 diagram states, recall questions, revision and curriculum links.");
+ console.log("PASS: 67 visual foundations, 292 diagram states, recall questions, revision and curriculum links.");
 
  assert.equal(evaluate('navs.some(x=>x[0]==="Foundations")'),false);
  assert(evaluate('foundations.every(x=>x.concept.length>100&&x.example.length>80&&x.pitfall.length>60&&x.prompt&&x.answer)'));
  assert(evaluate('curriculumMatches("relational model").theory.some(x=>x.id==="db-model")'));
  assert(evaluate('curriculumMatches("binary search").core.length>0'));
  assert(evaluate('curriculumMode="subjects";subjectFilter="dbms";curriculumMatches("").theory.some(x=>x.id==="db-model")'));
- assert(evaluate('topicSubjects.reduce((n,s)=>n+foundations.filter(x=>subjectTheory(s,x)).length,0)===62'));
+ assert(evaluate('topicSubjects.reduce((n,s)=>n+foundations.filter(x=>subjectTheory(s,x)).length,0)===67'));
  assert(evaluate('foundationId="indexes";foundationDetail=true;curriculum().includes("Understand the logic")&&curriculum().includes("Worked example")&&curriculum().includes("Back to topics")'));
- console.log("PASS: visual theory merged into Topics, integrated phase/search filtering, expanded 62 explanations.");
+ console.log("PASS: visual theory merged into Topics, integrated phase/search filtering, expanded 67 explanations.");
 
 
 assert.equal(evaluate('ringOwner([["A",10],["B",40],["C",75]],52)'),"C");
@@ -157,7 +157,7 @@ assert(evaluate('lessons.every(d=>topicSubjects.filter(s=>s.days.includes(d.day)
 assert(evaluate('foundations.every(x=>topicSubjects.filter(s=>subjectTheory(s,x)).length===1)'));
 assert(evaluate('curriculumMode="subjects";subjectFilter="system";curriculumMatches("").theory.some(x=>x.id==="hash-ring")&&curriculumMatches("").theory.some(x=>x.id==="pubsub")&&curriculumMatches("").theory.every(x=>x.category!=="dsa")'));
 assert(evaluate('curriculumMode="roadmap";phaseFilter=5;curriculumMatches("").theory.length===0'));
-console.log("PASS: all 90 coding topics and 62 visual lessons classified; independent subject and roadmap browsing.");
+console.log("PASS: all 90 coding topics and 67 visual lessons classified; independent subject and roadmap browsing.");
 
 assert(evaluate('foundations.filter(x=>subjectTheory(topicSubjects.find(s=>s.id==="system"),x)).every(x=>x.frames.every((_,i)=>foundationDiagram(x,i).includes("system-sketch")))'));
 assert(evaluate('dsaFoundations.every(x=>x.frames.every((_,i)=>!foundationDiagram(x,i).includes("system-sketch")))'));
@@ -166,8 +166,20 @@ assert(evaluate('systemBucketSketch(foundations.find(x=>x.id==="rate-limit"),3).
 assert(evaluate('Object.values(systemSketchScenes).every(frames=>frames.every(s=>!s||s.edges.every(([a,z])=>Boolean(s.columns[Number(a[0])]?.[Number(a[1])]&&s.columns[Number(z[0])]?.[Number(z[1])]))))'));
 console.log("PASS: all system-design subject visual states use illustrated sketches; DSA unchanged; ring, token bucket and graph relationships validated.");
 
-assert(evaluate('curriculumMode="subjects";subjectFilter="system";curriculumMatches("").theory.length===19'));
+assert(evaluate('curriculumMode="subjects";subjectFilter="system";curriculumMatches("").theory.length===24'));
 assert(evaluate('subjectFilter="architecture";curriculumMatches("").theory.every(x=>theorySubject(x).id==="architecture")'));
 assert(evaluate('foundationId="layering";!foundationPage().includes("Publish-subscribe and fanout")'));
 assert(evaluate('foundationId="pubsub";foundationPage().includes("Visual theory · System design")'));
 console.log("PASS: each lesson has exactly one home subject; visual lesson outlines use the same taxonomy.");
+
+assert.equal(evaluate('typeof ringBoard'),"undefined");
+assert.equal(evaluate('typeof fanoutBoard'),"undefined");
+assert.equal(evaluate('systemStudyOrder.length'),24);
+assert(evaluate('new Set(systemStudyOrder.map(x=>x[0])).size===24&&systemStudyOrder.every(([id,difficulty,minutes])=>foundations.some(f=>f.id===id)&&["Beginner","Intermediate","Advanced"].includes(difficulty)&&minutes>0)'));
+assert.equal(evaluate('foundations.filter(x=>systemStudyMeta(x.id)).reduce((n,x)=>n+x.frames.length,0)'),120);
+assert(evaluate('foundations.filter(x=>systemStudyMeta(x.id)).every(x=>x.frames.every((_,i)=>foundationDiagram(x,i).includes("sketch-guide")))'));
+assert(evaluate('systemBloomSketch(foundations.find(x=>x.id==="bloom-filter"),2).includes("definitely absent")'));
+assert(evaluate('curriculumMode="subjects";subjectFilter="system";topicSearch="";foundationDetail=false;curriculum().includes("01. Requirements and capacity estimation")&&curriculum().includes("~20 min")'));
+console.log("PASS: 24 ordered System Design lessons, 120 illustrated states and explanation guides, legacy renderer removed.");
+
+assert(evaluate('systemSketch(foundations.find(x=>x.id==="rate-limit"),4).includes("Rolling log")'));
