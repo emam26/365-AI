@@ -132,7 +132,7 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
  assert(evaluate('foundations.every(x=>x.concept.length>100&&x.example.length>80&&x.pitfall.length>60&&x.prompt&&x.answer)'));
  assert(evaluate('curriculumMatches("relational model").theory.some(x=>x.id==="db-model")'));
  assert(evaluate('curriculumMatches("binary search").core.length>0'));
- assert(evaluate('curriculumMode="subjects";subjectFilter="dbms";curriculumMatches("").theory.some(x=>x.id==="db-model")'));
+ assert(evaluate('curriculumMode="subjects";subjectFilter="backend";curriculumMatches("").theory.some(x=>x.id==="db-model")'));
  assert(evaluate('topicSubjects.reduce((n,s)=>n+foundations.filter(x=>subjectTheory(s,x)).length,0)===67'));
  assert(evaluate('foundationId="indexes";foundationDetail=true;curriculum().includes("Understand the logic")&&curriculum().includes("Worked example")&&curriculum().includes("Back to topics")'));
  console.log("PASS: visual theory merged into Topics, integrated phase/search filtering, expanded 67 explanations.");
@@ -147,11 +147,11 @@ assert(evaluate('foundationDiagram(foundations.find(x=>x.id==="hash-ring"),2).in
 console.log("PASS: fanout board, clockwise ring, node addition, wraparound and unchanged owner.");
 
 assert.equal(evaluate("dsaFoundations.length"),21);
-assert(evaluate('curriculumMode="subjects";subjectFilter="dsa";curriculumMatches("").theory.length===21&&curriculumMatches("").core.length===7'));
+assert(evaluate('curriculumMode="subjects";subjectFilter="backend";curriculumMatches("").theory.length===38&&curriculumMatches("").core.length===19'));
 assert(evaluate('curriculumMatches("dsa").theory.length===21'));
 assert(evaluate('dsaFoundations.every(x=>dsaPracticeTopic(x.id)&&x.frames.filter(f=>f.board).length>=2)'));
 assert(evaluate('foundationDiagram(foundations.find(x=>x.id==="dsa-bfs-dfs"),2).includes("foundation-board")'));
-console.log("PASS: DSA filter, 21 lessons, visual traces, matching existing LeetCode categories.");
+console.log("PASS: Backend Engineering includes the 21 DSA lessons, seven DSA coding topics and existing LeetCode links.");
 
 assert(evaluate('lessons.every(d=>topicSubjects.filter(s=>s.days.includes(d.day)).length===1)'));
 assert(evaluate('foundations.every(x=>topicSubjects.filter(s=>subjectTheory(s,x)).length===1)'));
@@ -188,3 +188,8 @@ assert(evaluate('foundations.filter(x=>systemStudyMeta(x.id)).every(x=>{foundati
 assert(evaluate('foundationId="layering";foundationStep=1;foundationPage().includes("Previous diagram")'));
 assert.equal(evaluate("typeof stepFoundation"),"undefined");
 console.log("PASS: previous diagram control removed from System Design; direct step selection and non-system navigation preserved.");
+
+assert(evaluate("topicSubjects.length===9 && !topicSubjects.some(s=>['dsa','dbms','network'].includes(s.id))"));
+assert(evaluate('foundations.filter(x=>x.category==="dsa"||x.category==="dbms"||networkFoundationIds.includes(x.id)).every(x=>theorySubject(x).id==="backend")'));
+assert(evaluate('curriculumMode="subjects";subjectFilter="backend";curriculumMatches("dsa").theory.length===21&&curriculumMatches("dsa").core.length>=7'));
+console.log("PASS: consolidated backend subject, retained DSA/DBMS/network search and separate system-design curriculum.");

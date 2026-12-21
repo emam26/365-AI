@@ -9,12 +9,14 @@ function topicNav(){
 }
 // Subjects describe what to learn. Roadmap phases describe when to practice.
 const dsaCoreDays=[6,8,9,15,16,17,18];
+const dbmsCoreDays=[25,26,27,29];
+const networkCoreDays=[23];
+const networkFoundationIds=['network-http','tcp-udp','realtime'];
+function backendCodingArea(day){return dsaCoreDays.includes(day)?'DSA · Data structures & algorithms':dbmsCoreDays.includes(day)?'DBMS & SQL':networkCoreDays.includes(day)?'Computer networks':''}
+function backendTheoryArea(x){return x.category==='dsa'?'DSA · Data structures & algorithms':x.category==='dbms'?'DBMS & SQL':networkFoundationIds.includes(x.id)?'Computer networks':''}
 const topicSubjects=[
  {id:'python',title:'Python & OOP',days:[1,2,3,4,5,7,10,11,12,13,14,19,20,21]},
- {id:'dsa',title:'Data structures & algorithms',days:dsaCoreDays,groups:['dsa']},
- {id:'dbms',title:'DBMS & SQL',days:[25,26,27,29],groups:['dbms']},
- {id:'network',title:'Computer networks',days:[23],ids:['network-http','tcp-udp','realtime']},
- {id:'backend',title:'Backend engineering',days:[24,28,30,31,32,33,35],ids:['api-contract','api-styles','auth-boundary']},
+ {id:'backend',title:'Backend engineering',days:[...dsaCoreDays,...dbmsCoreDays,...networkCoreDays,24,28,30,31,32,33,35].sort((a,b)=>a-b),groups:['dsa','dbms'],ids:[...networkFoundationIds,'api-contract','api-styles','auth-boundary']},
  {id:'architecture',title:'Software architecture',days:[79],ids:['request-flow','layering']},
  {id:'system',title:'System design',days:[78,80,81,82,84],groups:['system'],ids:['pubsub','monolith-services','cdn','gateway']},
  {id:'ml',title:'Machine learning & deep learning',days:[36,37,38,39,40,41,42,43,44,45,46,47,48,49]},
@@ -29,8 +31,8 @@ function theorySubject(x){return topicSubjects.find(v=>subjectTheory(v,x))}
 function currentSubject(){return topicSubjects.find(v=>v.id===subjectFilter)||topicSubjects[0]}
 function curriculumMatches(q){
  const subject=currentSubject();
- const core=lessons.filter(d=>q?(d.title+' '+d.concept+' '+topicNotes[d.day-1].map(x=>x[0]).join(' ')+' '+topicSubjects.filter(v=>v.days.includes(d.day)).map(v=>v.title).join(' ')).toLowerCase().includes(q):curriculumMode==='roadmap'?phaseFor(d.day)===phaseFilter:subject.days.includes(d.day));
- const theory=foundations.filter(x=>q?(x.title+' '+x.summary+' '+x.concept+' '+x.frames.map(f=>f.title).join(' ')+' '+(theorySubject(x)?.title||'')+' '+(theorySubject(x)?.id||'')).toLowerCase().includes(q):curriculumMode==='roadmap'?false:subjectTheory(subject,x));
+ const core=lessons.filter(d=>q?(d.title+' '+d.concept+' '+backendCodingArea(d.day)+' '+topicNotes[d.day-1].map(x=>x[0]).join(' ')+' '+topicSubjects.filter(v=>v.days.includes(d.day)).map(v=>v.title).join(' ')).toLowerCase().includes(q):curriculumMode==='roadmap'?phaseFor(d.day)===phaseFilter:subject.days.includes(d.day));
+ const theory=foundations.filter(x=>q?(x.title+' '+x.summary+' '+x.concept+' '+backendTheoryArea(x)+' '+x.frames.map(f=>f.title).join(' ')+' '+(theorySubject(x)?.title||'')+' '+(theorySubject(x)?.id||'')).toLowerCase().includes(q):curriculumMode==='roadmap'?false:subjectTheory(subject,x));
  return {core,theory};
 }
 function curriculum(){
@@ -43,17 +45,17 @@ function chooseCurriculumMode(mode){curriculumMode=mode;topicSearch='';render()}
 function chooseSubject(id){if(!topicSubjects.some(x=>x.id===id))return;curriculumMode='subjects';subjectFilter=id;topicSearch='';render()}
 function chooseCurriculumPhase(i){curriculumMode='roadmap';phaseFilter=i;topicSearch='';render()}
 function openCurriculumPhase(i){curriculumMode='roadmap';phaseFilter=i;topicSearch='';openPage('Curriculum')}
-function chooseDsaFilter(){curriculumMode='subjects';subjectFilter='dsa';topicSearch='';foundationDetail=false;openPage('Curriculum')}
+function chooseDsaFilter(){curriculumMode='subjects';subjectFilter='backend';topicSearch='DSA';foundationDetail=false;openPage('Curriculum')}
 function curriculumResults(results,q){
  const systemList=!q&&curriculumMode==='subjects'&&currentSubject().id==='system';
- const coreCards=results.core.map(d=>({topic:d.day,kind:0,html:'<button class="daybtn" data-topic-kind="coding" onclick="setDay('+d.day+')"><div class="row"><span>Topic '+d.day+' · Coding</span><strong>'+topicPercent(d.day)+'%</strong></div><b>'+esc(d.title)+'</b><small>'+esc(topicNotes[d.day-1].map(x=>x[0]).join(' · '))+'</small>'+bar(topicPercent(d.day),100)+'</button>'}));
+ const coreCards=results.core.map(d=>({topic:d.day,kind:0,html:'<button class="daybtn" data-topic-kind="coding" onclick="setDay('+d.day+')"><div class="row"><span>Topic '+d.day+' · Coding'+(backendCodingArea(d.day)?' · '+esc(backendCodingArea(d.day)):'')+'</span><strong>'+topicPercent(d.day)+'%</strong></div><b>'+esc(d.title)+'</b><small>'+esc(topicNotes[d.day-1].map(x=>x[0]).join(' · '))+'</small>'+bar(topicPercent(d.day),100)+'</button>'}));
  const theoryCards=(systemList?systemOrderedLessons(results.theory):results.theory).map(x=>{
   const meta=systemStudyMeta(x.id),progress=s.foundationStudy[x.id]?.correct?'Recall correct':s.foundationStudy[x.id]?'Review needed':x.frames.length+' illustrations';
-  return {topic:x.topic,kind:1,html:'<button class="daybtn theory-topic'+(meta?' system-topic-card':'')+'" data-topic-kind="theory" onclick="openFoundation(\''+x.id+'\')">'+(meta?'<div class="system-card-copy"><b>'+String(meta.number).padStart(2,'0')+'. '+esc(x.title)+'</b><p>'+esc(x.summary)+'</p><small>System design · '+meta.difficulty+' · ~'+meta.minutes+' min · '+esc(progress)+'</small></div>':'<div class="row wrap"><span>Visual theory · '+esc(theorySubject(x)?.title||x.group)+'</span><small>'+progress+'</small></div><b>'+esc(x.title)+'</b><small>'+esc(x.summary)+'</small>')+'</button>'};
+  return {topic:x.topic,kind:1,html:'<button class="daybtn theory-topic'+(meta?' system-topic-card':'')+'" data-topic-kind="theory" onclick="openFoundation(\''+x.id+'\')">'+(meta?'<div class="system-card-copy"><b>'+String(meta.number).padStart(2,'0')+'. '+esc(x.title)+'</b><p>'+esc(x.summary)+'</p><small>System design · '+meta.difficulty+' · ~'+meta.minutes+' min · '+esc(progress)+'</small></div>':'<div class="row wrap"><span>Visual theory · '+esc(backendTheoryArea(x)||theorySubject(x)?.title||x.group)+'</span><small>'+progress+'</small></div><b>'+esc(x.title)+'</b><small>'+esc(x.summary)+'</small>')+'</button>'};
  });
  const cards=systemList?[...theoryCards,...coreCards]:[...coreCards,...theoryCards].sort((a,b)=>curriculumMode==='subjects'?b.kind-a.kind:a.topic-b.topic||a.kind-b.kind);
  const modeButtons='<div class="tabs topic-mode" aria-label="Browse topics by">'+btn('Subjects',"chooseCurriculumMode('subjects')",!q&&curriculumMode==='subjects'?'selected':'')+btn('90-day roadmap',"chooseCurriculumMode('roadmap')",!q&&curriculumMode==='roadmap'?'selected':'')+'</div>';
- const filters=curriculumMode==='roadmap'?'<div class="tabs" aria-label="Roadmap phases">'+phases.map((ph,i)=>btn(esc(ph.title)+' · '+phasePercent(i)+'%',"chooseCurriculumPhase("+i+")",!q&&phaseFilter===i?"selected":"")).join("")+'</div>':curriculumMode==='subjects'?'<div class="tabs subject-tabs" aria-label="Subjects">'+topicSubjects.map(v=>btn(esc(v.id==='dsa'?'DSA ('+dsaFoundations.length+')':v.title),"chooseSubject('"+v.id+"')",!q&&subjectFilter===v.id?'selected':'')).join('')+'</div>':'';
+ const filters=curriculumMode==='roadmap'?'<div class="tabs" aria-label="Roadmap phases">'+phases.map((ph,i)=>btn(esc(ph.title)+' · '+phasePercent(i)+'%',"chooseCurriculumPhase("+i+")",!q&&phaseFilter===i?"selected":"")).join("")+'</div>':curriculumMode==='subjects'?'<div class="tabs subject-tabs" aria-label="Subjects">'+topicSubjects.map(v=>btn(esc(v.title),"chooseSubject('"+v.id+"')",!q&&subjectFilter===v.id?'selected':'')).join('')+'</div>':'';
  return modeButtons+filters+'<div class="row wrap"><h2>'+esc(q?'Search results':curriculumMode==='roadmap'?phases[phaseFilter].title:currentSubject().title)+'</h2><small>'+results.core.length+' coding · '+results.theory.length+' theory</small></div><div class="daylist'+(systemList?' system-serial':'')+'">'+cards.map(x=>x.html).join('')+(cards.length?'':'<p>No topics match. Try a broader term.</p>')+'</div>';
 }
 function searchTopics(value){
