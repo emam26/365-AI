@@ -132,8 +132,8 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
  assert(evaluate('foundations.every(x=>x.concept.length>100&&x.example.length>80&&x.pitfall.length>60&&x.prompt&&x.answer)'));
  assert(evaluate('curriculumMatches("relational model").theory.some(x=>x.id==="db-model")'));
  assert(evaluate('curriculumMatches("binary search").core.length>0'));
- assert(evaluate('phaseFilter=1;foundationOnly=false;curriculumMatches("").theory.some(x=>x.id==="db-model")'));
- assert(evaluate('foundationOnly=true;curriculumMatches("").theory.length===62&&curriculumMatches("").core.length===0'));
+ assert(evaluate('curriculumMode="subjects";subjectFilter="dbms";curriculumMatches("").theory.some(x=>x.id==="db-model")'));
+ assert(evaluate('curriculumMode="visual";curriculumMatches("").theory.length===62&&curriculumMatches("").core.length===0'));
  assert(evaluate('foundationId="indexes";foundationDetail=true;curriculum().includes("Understand the logic")&&curriculum().includes("Worked example")&&curriculum().includes("Back to topics")'));
  console.log("PASS: visual theory merged into Topics, integrated phase/search filtering, expanded 62 explanations.");
 
@@ -147,8 +147,14 @@ assert(evaluate('foundationDiagram(foundations.find(x=>x.id==="hash-ring"),2).in
 console.log("PASS: fanout board, clockwise ring, node addition, wraparound and unchanged owner.");
 
 assert.equal(evaluate("dsaFoundations.length"),21);
-assert(evaluate('dsaOnly=true;foundationOnly=false;curriculumMatches("").theory.length===21&&curriculumMatches("").core.length===7'));
+assert(evaluate('curriculumMode="subjects";subjectFilter="dsa";curriculumMatches("").theory.length===21&&curriculumMatches("").core.length===7'));
 assert(evaluate('curriculumMatches("dsa").theory.length===21'));
 assert(evaluate('dsaFoundations.every(x=>dsaPracticeTopic(x.id)&&x.frames.filter(f=>f.board).length>=2)'));
 assert(evaluate('foundationDiagram(foundations.find(x=>x.id==="dsa-bfs-dfs"),2).includes("foundation-board")'));
 console.log("PASS: DSA filter, 21 lessons, visual traces, matching existing LeetCode categories.");
+
+assert(evaluate('lessons.every(d=>topicSubjects.some(s=>s.days.includes(d.day)))'));
+assert(evaluate('foundations.every(x=>topicSubjects.some(s=>subjectTheory(s,x)))'));
+assert(evaluate('curriculumMode="subjects";subjectFilter="system";curriculumMatches("").theory.some(x=>x.id==="hash-ring")&&curriculumMatches("").theory.some(x=>x.id==="pubsub")&&curriculumMatches("").theory.every(x=>x.category!=="dsa")'));
+assert(evaluate('curriculumMode="roadmap";phaseFilter=5;curriculumMatches("").theory.length===0'));
+console.log("PASS: all 90 coding topics and 62 visual lessons classified; independent subject and roadmap browsing.");

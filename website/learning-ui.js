@@ -7,25 +7,48 @@ function topicNav(){
   const p=phases[phaseFor(s.day)];
   return '<aside class="lesson-outline" aria-label="Topic outline"><h3>Course outline</h3>'+phases.map((ph,i)=>'<details '+(i===phaseFor(s.day)?'open':'')+'><summary>'+esc(ph.title)+' <small>'+phasePercent(i)+'%</small></summary><div class="outline-list">'+lessons.filter(x=>phaseFor(x.day)===i).map(x=>'<button class="'+(x.day===s.day?'current':'')+'" onclick="setDay('+x.day+')" '+(x.day===s.day?'aria-current="page"':'')+'><span>'+esc(x.title)+'</span><small>'+topicPercent(x.day)+'%</small></button>').join('')+'</div></details>').join('')+'</aside>';
 }
-let dsaOnly=false;
+// Subjects describe what to learn. Roadmap phases describe when to practice.
 const dsaCoreDays=[6,8,9,15,16,17,18];
+const topicSubjects=[
+ {id:'python',title:'Python & OOP',days:[1,2,3,4,5,7,10,11,12,13,14,19,20,21]},
+ {id:'dsa',title:'Data structures & algorithms',days:dsaCoreDays,groups:['dsa']},
+ {id:'dbms',title:'DBMS & SQL',days:[25,26,27,29],groups:['dbms']},
+ {id:'network',title:'Computer networks',days:[23],ids:['network-http','tcp-udp','realtime','cdn']},
+ {id:'backend',title:'Backend engineering',days:[24,28,30,31,32,33,35],ids:['request-flow','api-contract','api-styles','auth-boundary']},
+ {id:'architecture',title:'Software architecture',days:[79,80],ids:['request-flow','layering','monolith-services','api-contract','pubsub','api-styles','gateway','auth-boundary']},
+ {id:'system',title:'System design',days:[78,80,81,82,84],groups:['system'],ids:['pubsub','monolith-services','cdn','gateway']},
+ {id:'ml',title:'Machine learning & deep learning',days:[36,37,38,39,40,41,42,43,44,45,46,47,48,49]},
+ {id:'llm',title:'LLM engineering',days:[50,51,52,53,54,55,56,57,58,59,60,61,62,63],ids:['inference']},
+ {id:'rag',title:'RAG & AI agents',days:[64,65,66,67,68,69,70,71,72,73,74,75,76,77],ids:['rag-flow','agent']},
+ {id:'production',title:'Production & deployment',days:[22,34,48,83,84,85]},
+ {id:'interviews',title:'Interview preparation',days:[86,87,88,89,90]}
+];
+let curriculumMode='subjects',subjectFilter='python';
+function subjectTheory(subject,x){return !!(subject.groups?.includes(x.category)||subject.ids?.includes(x.id))}
+function currentSubject(){return topicSubjects.find(v=>v.id===subjectFilter)||topicSubjects[0]}
 function curriculumMatches(q){
- const core=lessons.filter(d=>q?(d.title+' '+d.concept+' '+topicNotes[d.day-1].map(x=>x[0]).join(' ')).toLowerCase().includes(q):dsaOnly?dsaCoreDays.includes(d.day):!foundationOnly&&phaseFor(d.day)===phaseFilter);
- const theory=foundations.filter(x=>q?(x.title+' '+x.group+' '+x.summary+' '+x.concept+' '+x.frames.map(f=>f.title).join(' ')).toLowerCase().includes(q):dsaOnly?x.category==="dsa":foundationOnly||phaseFor(x.topic)===phaseFilter);
+ const subject=currentSubject();
+ const core=lessons.filter(d=>q?(d.title+' '+d.concept+' '+topicNotes[d.day-1].map(x=>x[0]).join(' ')+' '+topicSubjects.filter(v=>v.days.includes(d.day)).map(v=>v.title).join(' ')).toLowerCase().includes(q):curriculumMode==='roadmap'?phaseFor(d.day)===phaseFilter:curriculumMode==='visual'?false:subject.days.includes(d.day));
+ const theory=foundations.filter(x=>q?(x.title+' '+x.group+' '+x.summary+' '+x.concept+' '+x.frames.map(f=>f.title).join(' ')+' '+topicSubjects.filter(v=>subjectTheory(v,x)).map(v=>v.title).join(' ')).toLowerCase().includes(q):curriculumMode==='roadmap'?false:curriculumMode==='visual'?true:subjectTheory(subject,x));
  return {core,theory};
 }
 function curriculum(){
  if(foundationDetail)return foundationPage();
  const q=topicSearch.trim().toLowerCase(),results=curriculumMatches(q);
- return heading("Curriculum","Coding topics and visual theory",'<div class="curriculum-total"><strong>'+totalPercent()+'%</strong><small>Core curriculum progress</small></div>')+
- '<div class="panel"><label for="topic-search">Find a topic or concept</label><div class="row wrap"><input id="topic-search" type="search" placeholder="e.g. DSA, binary search, SQL, architecture" value="'+esc(topicSearch)+'" oninput="searchTopics(this.value)"><button onclick="searchTopics(\'\')">Clear</button></div><div id="curriculum-results">'+curriculumResults(results,q)+'</div></div>';
+ return heading("Topics","Browse subjects independently of your 90-day roadmap",'<div class="curriculum-total"><strong>'+totalPercent()+'%</strong><small>Core curriculum progress</small></div>')+
+ '<div class="panel"><label for="topic-search">Find a topic or concept</label><div class="row wrap"><input id="topic-search" type="search" placeholder="e.g. DSA, caching, SQL, architecture" value="'+esc(topicSearch)+'" oninput="searchTopics(this.value)"><button onclick="searchTopics(\'\')">Clear</button></div><div id="curriculum-results">'+curriculumResults(results,q)+'</div></div>';
 }
-function chooseCurriculumPhase(i){dsaOnly=false;foundationOnly=false;phaseFilter=i;topicSearch='';render()}
-function chooseFoundationFilter(){dsaOnly=false;foundationOnly=true;topicSearch='';render()}
-function chooseDsaFilter(){dsaOnly=true;foundationOnly=false;topicSearch="";foundationDetail=false;openPage("Curriculum")}
+function chooseCurriculumMode(mode){curriculumMode=mode;topicSearch='';render()}
+function chooseSubject(id){if(!topicSubjects.some(x=>x.id===id))return;curriculumMode='subjects';subjectFilter=id;topicSearch='';render()}
+function chooseCurriculumPhase(i){curriculumMode='roadmap';phaseFilter=i;topicSearch='';render()}
+function openCurriculumPhase(i){curriculumMode='roadmap';phaseFilter=i;topicSearch='';openPage('Curriculum')}
+function chooseFoundationFilter(){chooseCurriculumMode('visual')}
+function chooseDsaFilter(){curriculumMode='subjects';subjectFilter='dsa';topicSearch='';foundationDetail=false;openPage('Curriculum')}
 function curriculumResults(results,q){
- const cards=[...results.core.map(d=>({topic:d.day,kind:0,html:'<button class="daybtn" data-topic-kind="coding" onclick="setDay('+d.day+')"><div class="row"><span>Topic '+d.day+' · Coding</span><strong>'+topicPercent(d.day)+'%</strong></div><b>'+esc(d.title)+'</b><small>'+esc(topicNotes[d.day-1].map(x=>x[0]).join(' · '))+'</small>'+bar(topicPercent(d.day),100)+'</button>'})),...results.theory.map(x=>({topic:x.topic,kind:1,html:'<button class="daybtn theory-topic" data-topic-kind="theory" onclick="openFoundation(\''+x.id+'\')"><div class="row wrap"><span>Visual theory · '+esc(x.group)+'</span><small>'+(s.foundationStudy[x.id]?.correct?'Recall correct':s.foundationStudy[x.id]?'Review needed':'4 diagrams')+'</small></div><b>'+esc(x.title)+'</b><small>'+esc(x.summary)+'</small></button>'}))].sort((a,b)=>dsaOnly?a.kind-b.kind:a.topic-b.topic||a.kind-b.kind);
- return '<div class="tabs">'+phases.map((ph,i)=>btn(esc(ph.title)+' · '+phasePercent(i)+'%',"chooseCurriculumPhase("+i+")",!q&&!foundationOnly&&!dsaOnly&&phaseFilter===i?"selected":"")).join("")+btn("Visual theory ("+foundations.length+")","chooseFoundationFilter()",!q&&foundationOnly&&!dsaOnly?"selected":"")+btn("DSA ("+dsaFoundations.length+")","chooseDsaFilter()",!q&&dsaOnly?"selected":"")+'</div><div class="row wrap"><h2>'+esc(q?'Search results':dsaOnly?'Data structures & algorithms':foundationOnly?'Visual theory':phases[phaseFilter].title)+'</h2><small>'+results.core.length+' coding · '+results.theory.length+' theory</small></div><div class="daylist">'+cards.map(x=>x.html).join('')+(cards.length?'':'<p>No topics match. Try a broader term.</p>')+'</div>';
+ const cards=[...results.core.map(d=>({topic:d.day,kind:0,html:'<button class="daybtn" data-topic-kind="coding" onclick="setDay('+d.day+')"><div class="row"><span>Topic '+d.day+' · Coding</span><strong>'+topicPercent(d.day)+'%</strong></div><b>'+esc(d.title)+'</b><small>'+esc(topicNotes[d.day-1].map(x=>x[0]).join(' · '))+'</small>'+bar(topicPercent(d.day),100)+'</button>'})),...results.theory.map(x=>({topic:x.topic,kind:1,html:'<button class="daybtn theory-topic" data-topic-kind="theory" onclick="openFoundation(\''+x.id+'\')"><div class="row wrap"><span>Visual theory · '+esc(x.group)+'</span><small>'+(s.foundationStudy[x.id]?.correct?'Recall correct':s.foundationStudy[x.id]?'Review needed':x.frames.length+' diagrams')+'</small></div><b>'+esc(x.title)+'</b><small>'+esc(x.summary)+'</small></button>'}))].sort((a,b)=>curriculumMode==='subjects'?b.kind-a.kind:a.topic-b.topic||a.kind-b.kind);
+ const modeButtons='<div class="tabs topic-mode" aria-label="Browse topics by">'+btn('Subjects',"chooseCurriculumMode('subjects')",!q&&curriculumMode==='subjects'?'selected':'')+btn('90-day roadmap',"chooseCurriculumMode('roadmap')",!q&&curriculumMode==='roadmap'?'selected':'')+btn('All visual theory ('+foundations.length+')',"chooseFoundationFilter()",!q&&curriculumMode==='visual'?'selected':'')+'</div>';
+ const filters=curriculumMode==='roadmap'?'<div class="tabs" aria-label="Roadmap phases">'+phases.map((ph,i)=>btn(esc(ph.title)+' · '+phasePercent(i)+'%',"chooseCurriculumPhase("+i+")",!q&&phaseFilter===i?"selected":"")).join("")+'</div>':curriculumMode==='subjects'?'<div class="tabs subject-tabs" aria-label="Subjects">'+topicSubjects.map(v=>btn(esc(v.id==='dsa'?'DSA ('+dsaFoundations.length+')':v.title),"chooseSubject('"+v.id+"')",!q&&subjectFilter===v.id?'selected':'')).join('')+'</div>':'';
+ return modeButtons+filters+'<div class="row wrap"><h2>'+esc(q?'Search results':curriculumMode==='roadmap'?phases[phaseFilter].title:curriculumMode==='visual'?'Visual theory':currentSubject().title)+'</h2><small>'+results.core.length+' coding · '+results.theory.length+' theory</small></div><div class="daylist">'+cards.map(x=>x.html).join('')+(cards.length?'':'<p>No topics match. Try a broader term.</p>')+'</div>';
 }
 function searchTopics(value){
  topicSearch=value;const q=value.trim().toLowerCase();$('curriculum-results').innerHTML=curriculumResults(curriculumMatches(q),q);if($('topic-search').value!==value)$('topic-search').value=value;
