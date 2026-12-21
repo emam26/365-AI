@@ -1565,7 +1565,7 @@ function foundationDiagram(x,index){
    const [heading,...details]=value.split('|').map(v=>v.trim()).filter(Boolean);
    return '<div class="foundation-node"><strong>'+esc(heading)+'</strong>'+details.map(t=>'<span class="foundation-node-detail">'+esc(t)+'</span>').join('')+'</div>';
  }).join('');
- return '<figure class="foundation-figure" aria-label="'+esc(x.title+' — '+f.title)+'"><div class="foundation-flow'+(graph?' board-flow':'')+'">'+(graph||rows)+'</div><figcaption><b>'+esc(f.title)+': </b>'+esc(f.note)+'</figcaption></figure>';
+ return '<figure class="foundation-figure" aria-label="'+esc(x.title+' — '+f.title)+'"><div class="foundation-flow'+(graph?' board-flow':'')+(graph.includes('system-sketch')?' sketch-flow':'')+'">'+(graph||rows)+'</div><figcaption><b>'+esc(f.title)+': </b>'+esc(f.note)+'</figcaption></figure>';
 }
 function foundationQuiz(x){
  const prev=s.foundationStudy[x.id],due=prev&&Number(prev.due)<=Date.now(),feedback=prev?.correct&&due?null:prev;

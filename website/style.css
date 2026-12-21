@@ -183,3 +183,8 @@ html[data-theme=dark] .lesson-layout .lesson-outline{box-shadow:none}
 .foundation-step-list button{flex:1 1 128px;font-size:12px;text-align:left}
 .foundation-step-list button[aria-current=step]{border-color:var(--accent);background:var(--panel2);font-weight:700}
 .foundation-sources a{overflow-wrap:anywhere}
+
+/* System design only: original paper diagrams with vector hatching and ink. */
+.foundation-flow.sketch-flow{background:#f0ecdf;padding:12px;overflow-x:auto}
+.system-sketch{background:#faf7ed;border:1px solid #ded8c6;border-radius:3px;min-width:590px;max-width:990px;margin:0 auto;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",system-ui,sans-serif}
+@media(max-width:600px){.foundation-flow.sketch-flow{padding:8px}.system-sketch{min-width:590px}}

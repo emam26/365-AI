@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),cp=require('node:child_process'),path=require('node:path');
 const root=path.join(__dirname,'..','website'),context=vm.createContext({console,Date,URL,Math,document:{querySelector:()=>({}),getElementById:()=>null},window:{},setTimeout:()=>0});
 function load(file){vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file})}
-for(const file of ['curriculum.js','problems.js','math.js','practice-bank.js','teaching.js','topic-notes.js','learning-plus.js','labs.js','foundations.js','foundation-expansion.js','dsa-foundations.js','learning-ui.js','study.js'])load(file);
+for(const file of ['curriculum.js','problems.js','math.js','practice-bank.js','teaching.js','topic-notes.js','learning-plus.js','labs.js','foundations.js','foundation-expansion.js','dsa-foundations.js','system-sketches.js','learning-ui.js','study.js'])load(file);
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8').split('const mobileQuery=')[0];vm.runInContext(app,context);
 const evaluate=code=>vm.runInContext(code,context);
 assert.equal(evaluate('lessons.length'),90);
@@ -158,3 +158,10 @@ assert(evaluate('foundations.every(x=>topicSubjects.some(s=>subjectTheory(s,x)))
 assert(evaluate('curriculumMode="subjects";subjectFilter="system";curriculumMatches("").theory.some(x=>x.id==="hash-ring")&&curriculumMatches("").theory.some(x=>x.id==="pubsub")&&curriculumMatches("").theory.every(x=>x.category!=="dsa")'));
 assert(evaluate('curriculumMode="roadmap";phaseFilter=5;curriculumMatches("").theory.length===0'));
 console.log("PASS: all 90 coding topics and 62 visual lessons classified; independent subject and roadmap browsing.");
+
+assert(evaluate('foundations.filter(x=>subjectTheory(topicSubjects.find(s=>s.id==="system"),x)).every(x=>x.frames.every((_,i)=>foundationDiagram(x,i).includes("system-sketch")))'));
+assert(evaluate('dsaFoundations.every(x=>x.frames.every((_,i)=>!foundationDiagram(x,i).includes("system-sketch")))'));
+assert(evaluate('systemRingSketch(foundations.find(x=>x.id==="hash-ring"),3).includes("12 tokens")'));
+assert(evaluate('systemBucketSketch(foundations.find(x=>x.id==="rate-limit"),3).includes("2 / 5 tokens available")'));
+assert(evaluate('Object.values(systemSketchScenes).every(frames=>frames.every(s=>!s||s.edges.every(([a,z])=>Boolean(s.columns[Number(a[0])]?.[Number(a[1])]&&s.columns[Number(z[0])]?.[Number(z[1])]))))'));
+console.log("PASS: all system-design subject visual states use illustrated sketches; DSA unchanged; ring, token bucket and graph relationships validated.");

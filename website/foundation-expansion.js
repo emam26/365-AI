@@ -152,6 +152,7 @@ function fanoutBoard(index){
 }
 function foundationGraph(x,index){
  if(x.category==='dsa'&&typeof dsaBoard==='function')return dsaBoard(x,index);
+ if(typeof systemSketch==='function'){const sketch=systemSketch(x,index);if(sketch)return sketch}
  if(x.id==='pubsub')return fanoutBoard(index);
  if(x.id==='hash-ring'&&index>0)return ringBoard(index);
  // Branching pipeline for lessons whose frame names explicitly describe fanout.
