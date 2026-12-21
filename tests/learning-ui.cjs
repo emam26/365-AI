@@ -20,6 +20,11 @@ const assert=require('node:assert/strict');
  await page.getByRole('button',{name:'3. Definitely absent',exact:true}).click();
  assert(await page.locator('.system-sketch').getByText('One required bit is zero → definitely absent.',{exact:true}).isVisible());
  assert(await page.getByRole('heading',{name:'Follow the illustration'}).isVisible());
+ assert.equal(await page.getByRole('button',{name:'Previous diagram',exact:true}).count(),0);
+ await page.locator('.foundation-step-list button').first().click();
+ assert.equal(await page.evaluate(()=>foundationStep),0);
+ await page.getByRole('button',{name:'Next diagram',exact:true}).click();
+ assert.equal(await page.evaluate(()=>foundationStep),1);
  await page.getByRole('button',{name:'Back to topics'}).click();
 
  await page.getByRole('button',{name:'Software architecture',exact:true}).click();

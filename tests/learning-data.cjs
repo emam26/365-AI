@@ -183,3 +183,8 @@ assert(evaluate('curriculumMode="subjects";subjectFilter="system";topicSearch=""
 console.log("PASS: 24 ordered System Design lessons, 120 illustrated states and explanation guides, legacy renderer removed.");
 
 assert(evaluate('systemSketch(foundations.find(x=>x.id==="rate-limit"),4).includes("Rolling log")'));
+
+assert(evaluate('foundations.filter(x=>systemStudyMeta(x.id)).every(x=>{foundationId=x.id;foundationStep=1;return !foundationPage().includes("Previous diagram")&&foundationPage().includes("Next diagram")&&foundationPage().includes("showFoundationStep(0)")})'));
+assert(evaluate('foundationId="layering";foundationStep=1;foundationPage().includes("Previous diagram")'));
+assert.equal(evaluate("typeof stepFoundation"),"undefined");
+console.log("PASS: previous diagram control removed from System Design; direct step selection and non-system navigation preserved.");
