@@ -1536,12 +1536,12 @@ const foundations=[
   }
 ];
 
-let foundationId=foundations[0].id,foundationStep=0,foundationQuizOnly=false,foundationDetail=false,foundationOnly=false;
+let foundationId=foundations[0].id,foundationStep=0,foundationQuizOnly=false,foundationDetail=false;
 function foundationById(id){return foundations.find(x=>x.id===id)}
 function currentFoundation(){return foundationById(foundationId)||foundations[0]}
 function openFoundation(id){if(!foundationById(id))return;foundationId=id;foundationStep=0;foundationQuizOnly=false;foundationDetail=true;openPage('Curriculum',true)}
 function openFoundationReview(id){if(!foundationById(id))return;foundationId=id;foundationStep=0;foundationQuizOnly=true;foundationDetail=true;openPage('Curriculum',true)}
-function changeFoundationCategory(category){const first=foundations.find(x=>x.category===category);if(first)openFoundation(first.id)}
+function changeFoundationCategory(category){const subject=topicSubjects.find(x=>x.id===category);const first=subject&&foundations.find(x=>subjectTheory(subject,x));if(first)openFoundation(first.id)}
 function stepFoundation(delta){foundationStep=Math.max(0,Math.min(currentFoundation().frames.length-1,foundationStep+delta));render()}
 function answerFoundation(i){
  const x=currentFoundation();if(!Number.isInteger(i)||i<0||i>=x.choices.length)return;
@@ -1555,7 +1555,7 @@ function foundationCounts(){
  return {attempted,correct,total:foundations.length};
 }
 function foundationDue(now=Date.now()){
- return foundations.filter(x=>Number.isFinite(s.foundationStudy[x.id]?.due)&&s.foundationStudy[x.id].due<=now).map(x=>({kind:'foundation',key:x.id,title:x.title,day:x.topic,due:s.foundationStudy[x.id].due,priority:s.foundationStudy[x.id].correct?2:0,subtitle:x.group}));
+ return foundations.filter(x=>Number.isFinite(s.foundationStudy[x.id]?.due)&&s.foundationStudy[x.id].due<=now).map(x=>({kind:'foundation',key:x.id,title:x.title,day:x.topic,due:s.foundationStudy[x.id].due,priority:s.foundationStudy[x.id].correct?2:0,subtitle:theorySubject(x)?.title||x.group}));
 }
 function foundationDiagram(x,index){
  const f=x.frames[index];
@@ -1578,16 +1578,16 @@ function foundationLinks(dayNumber){
  const matches=foundations.filter(x=>x.topic===dayNumber);
  return matches.length?'<section class="panel section"><h2>Related visual foundations</h2><div class="row wrap">'+matches.map(x=>btn(esc(x.title),"openFoundation('"+x.id+"')")).join('')+'</div></section>':'';
 }
-function backToTopics(){foundationDetail=false;foundationQuizOnly=false;openPage('Curriculum')}
+function backToTopics(){const subject=theorySubject(currentFoundation());if(subject){subjectFilter=subject.id;curriculumMode='subjects';topicSearch=''}foundationDetail=false;foundationQuizOnly=false;openPage('Curriculum')}
 function foundationExplanation(x){
  return '<section class="panel section"><h2>Understand the logic</h2><p>'+esc(x.concept)+'</p><div class="line"><h3>Worked example</h3><p>'+esc(x.example)+'</p></div><div class="line"><h3>Common mistake and trade-offs</h3><p>'+esc(x.pitfall)+'</p></div><div class="line"><h3>Explain it yourself</h3><p>'+esc(x.prompt)+'</p><details><summary>Compare with reference explanation</summary><p>'+esc(x.answer)+'</p></details></div>'+(x.category==='dsa'?'':'<div class="line foundation-sources"><h3>Further reading</h3><a href="'+esc(x.source||'https://designingsystems.dev/')+'" target="_blank" rel="noopener noreferrer">'+(x.source?'Technical reference':'Designing Systems topic guide')+'</a>'+(x.source&&x.source!=='https://designingsystems.dev/'?' · <a href="https://designingsystems.dev/" target="_blank" rel="noopener noreferrer">Curriculum reference</a>':'')+'</div>')+'</section>';
 }
 function foundationPage(){
- const x=currentFoundation(),counts=foundationCounts(),groups=[...new Map(foundations.map(x=>[x.category,x.group])).entries()],items=foundations.filter(v=>v.category===x.category),index=Math.max(0,Math.min(x.frames.length-1,foundationStep)),f=x.frames[index];
- return heading('Curriculum','Visual theory · '+x.group,btn('Back to topics','backToTopics()'))+
+ const x=currentFoundation(),counts=foundationCounts(),subject=theorySubject(x),groups=topicSubjects.filter(s=>foundations.some(v=>subjectTheory(s,v))),items=foundations.filter(v=>subjectTheory(subject,v)),index=Math.max(0,Math.min(x.frames.length-1,foundationStep)),f=x.frames[index];
+ return heading('Curriculum','Visual theory · '+subject.title,btn('Back to topics','backToTopics()'))+
  '<section class="panel"><div class="row wrap"><strong>'+counts.correct+' / '+counts.total+' recall checks correct</strong><small>'+counts.attempted+' attempted · separate from coding progress</small></div>'+
- '<div class="tabs section" aria-label="Foundation groups">'+groups.map(([key,label])=>'<button aria-pressed="'+(x.category===key)+'" class="'+(x.category===key?'selected':'')+'" onclick="changeFoundationCategory(\''+key+'\')">'+esc(label)+'</button>').join('')+'</div></section>'+
- '<div class="foundation-layout section"><aside class="foundation-outline" aria-label="Foundation topics"><div class="panel stack"><h2>'+esc(x.group)+'</h2><div class="outline-list">'+items.map(t=>'<button class="'+(t.id===x.id?'current':'')+'" aria-current="'+(t.id===x.id?'true':'false')+'" onclick="openFoundation(\''+t.id+'\')">'+esc(t.title)+(s.foundationStudy[t.id]?.correct?' ✓':'')+'</button>').join('')+'</div></div></aside>'+
+ '<div class="tabs section" aria-label="Foundation groups">'+groups.map(({id,title})=>'<button aria-pressed="'+(subject.id===id)+'" class="'+(subject.id===id?'selected':'')+'" onclick="changeFoundationCategory(\''+id+'\')">'+esc(title)+'</button>').join('')+'</div></section>'+
+ '<div class="foundation-layout section"><aside class="foundation-outline" aria-label="Foundation topics"><div class="panel stack"><h2>'+esc(subject.title)+'</h2><div class="outline-list">'+items.map(t=>'<button class="'+(t.id===x.id?'current':'')+'" aria-current="'+(t.id===x.id?'true':'false')+'" onclick="openFoundation(\''+t.id+'\')">'+esc(t.title)+(s.foundationStudy[t.id]?.correct?' ✓':'')+'</button>').join('')+'</div></div></aside>'+
  '<div class="foundation-main"><section class="panel"><h2>'+esc(x.title)+'</h2><p>'+esc(x.summary)+'</p>'+
  (foundationQuizOnly?'': '<div class="row wrap section"><strong>Step '+(index+1)+' / '+x.frames.length+'</strong><span class="muted">'+esc(f.title)+'</span></div>'+foundationDiagram(x,index)+'<div class="foundation-step-list" aria-label="Choose diagram">'+x.frames.map((step,i)=>'<button aria-current="'+(i===index?'step':'false')+'" onclick="stepFoundation('+(i-index)+')">'+(i+1)+'. '+esc(step.title)+'</button>').join('')+'</div><div class="row wrap"><button onclick="stepFoundation(-1)" '+(index===0?'disabled':'')+'>Previous diagram</button><button class="primary" onclick="stepFoundation(1)" '+(index===x.frames.length-1?'disabled':'')+'>Next diagram</button></div>')+
  '<div class="row wrap section">'+btn(x.category==='dsa'?'Review related coding foundation':'Open related coding topic','setDay('+x.topic+')')+(x.category==='dsa'?btn('Practice matching LeetCode problems',"openDsaPractice('"+x.id+"')"):'')+'</div></section>'+ (foundationQuizOnly?'':foundationExplanation(x))+foundationQuiz(x)+'</div></div>';

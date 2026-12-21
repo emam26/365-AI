@@ -133,7 +133,7 @@ console.log("PASS: study-day accounting, no activity on navigation, same-day ded
  assert(evaluate('curriculumMatches("relational model").theory.some(x=>x.id==="db-model")'));
  assert(evaluate('curriculumMatches("binary search").core.length>0'));
  assert(evaluate('curriculumMode="subjects";subjectFilter="dbms";curriculumMatches("").theory.some(x=>x.id==="db-model")'));
- assert(evaluate('curriculumMode="visual";curriculumMatches("").theory.length===62&&curriculumMatches("").core.length===0'));
+ assert(evaluate('topicSubjects.reduce((n,s)=>n+foundations.filter(x=>subjectTheory(s,x)).length,0)===62'));
  assert(evaluate('foundationId="indexes";foundationDetail=true;curriculum().includes("Understand the logic")&&curriculum().includes("Worked example")&&curriculum().includes("Back to topics")'));
  console.log("PASS: visual theory merged into Topics, integrated phase/search filtering, expanded 62 explanations.");
 
@@ -153,8 +153,8 @@ assert(evaluate('dsaFoundations.every(x=>dsaPracticeTopic(x.id)&&x.frames.filter
 assert(evaluate('foundationDiagram(foundations.find(x=>x.id==="dsa-bfs-dfs"),2).includes("foundation-board")'));
 console.log("PASS: DSA filter, 21 lessons, visual traces, matching existing LeetCode categories.");
 
-assert(evaluate('lessons.every(d=>topicSubjects.some(s=>s.days.includes(d.day)))'));
-assert(evaluate('foundations.every(x=>topicSubjects.some(s=>subjectTheory(s,x)))'));
+assert(evaluate('lessons.every(d=>topicSubjects.filter(s=>s.days.includes(d.day)).length===1)'));
+assert(evaluate('foundations.every(x=>topicSubjects.filter(s=>subjectTheory(s,x)).length===1)'));
 assert(evaluate('curriculumMode="subjects";subjectFilter="system";curriculumMatches("").theory.some(x=>x.id==="hash-ring")&&curriculumMatches("").theory.some(x=>x.id==="pubsub")&&curriculumMatches("").theory.every(x=>x.category!=="dsa")'));
 assert(evaluate('curriculumMode="roadmap";phaseFilter=5;curriculumMatches("").theory.length===0'));
 console.log("PASS: all 90 coding topics and 62 visual lessons classified; independent subject and roadmap browsing.");
@@ -165,3 +165,9 @@ assert(evaluate('systemRingSketch(foundations.find(x=>x.id==="hash-ring"),3).inc
 assert(evaluate('systemBucketSketch(foundations.find(x=>x.id==="rate-limit"),3).includes("2 / 5 tokens available")'));
 assert(evaluate('Object.values(systemSketchScenes).every(frames=>frames.every(s=>!s||s.edges.every(([a,z])=>Boolean(s.columns[Number(a[0])]?.[Number(a[1])]&&s.columns[Number(z[0])]?.[Number(z[1])]))))'));
 console.log("PASS: all system-design subject visual states use illustrated sketches; DSA unchanged; ring, token bucket and graph relationships validated.");
+
+assert(evaluate('curriculumMode="subjects";subjectFilter="system";curriculumMatches("").theory.length===19'));
+assert(evaluate('subjectFilter="architecture";curriculumMatches("").theory.every(x=>theorySubject(x).id==="architecture")'));
+assert(evaluate('foundationId="layering";!foundationPage().includes("Publish-subscribe and fanout")'));
+assert(evaluate('foundationId="pubsub";foundationPage().includes("Visual theory · System design")'));
+console.log("PASS: each lesson has exactly one home subject; visual lesson outlines use the same taxonomy.");
